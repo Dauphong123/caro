@@ -7,6 +7,7 @@
   function createGame(opts = {}) {
     const onWin = opts.onWin || function () {};
     const board = deps.createBoard();
+    const moves = []; // every piece still on the board, oldest first
     const g = {
       board,
       turn: 'cross',
@@ -20,6 +21,7 @@
         if (g.winner || side !== g.turn) return false;
         if (!board.place(x, y, side)) return false;
         g.lastMove = { x, y, side };
+        moves.push(g.lastMove);
         const five = deps.findFive(board, x, y);
         if (five) {
           g.winner = side;
@@ -38,8 +40,10 @@
 
       takeBack(side) {
         if (!g.canTakeBack(side)) return false;
-        board.remove(g.lastMove.x, g.lastMove.y);
-        g.lastMove = null;
+        // Chains: the move before becomes the last one, so the other side may take it back in turn.
+        const m = moves.pop();
+        board.remove(m.x, m.y);
+        g.lastMove = moves[moves.length - 1] || null;
         g.turn = side;
         return true;
       },
@@ -50,6 +54,7 @@
         g.winner = null;
         g.winCells = null;
         g.lastMove = null;
+        moves.length = 0;
       },
 
       nextGame() {

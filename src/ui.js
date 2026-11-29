@@ -391,9 +391,15 @@
     e.preventDefault();
     const side = a.side;
     if (a.act === 'takeBack') return takeBack(side);
-    if (game.turn !== side) return wrongTurn();
-
     const cursor = cursors[side];
+    if (game.turn !== side) {
+      // off its Turn a side may still aim, but only the side to move places or moves the View
+      if (a.act !== 'move') return wrongTurn();
+      cursor.x += a.dx;
+      cursor.y += a.dy;
+      return redraw();
+    }
+
     if (a.act === 'move') {
       cursor.x += a.dx;
       cursor.y += a.dy;

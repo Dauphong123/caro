@@ -10,7 +10,7 @@ The game opens on a short opening page: who plays with what, the rule, and a Sty
 - Five or more in a row (across, down or diagonal) wins, unless the opponent has capped **both** ends.
 - No move timer. The board has no edges.
 - **Take-back:** right after your move, until the opponent places, you may take it back once. Not after a win.
-- Only the player whose turn it is moves the view.
+- Only the player whose turn it is places or moves the view. A keyboard side can still move its aiming square while waiting.
 
 ## Controls
 

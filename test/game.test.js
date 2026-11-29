@@ -48,13 +48,40 @@ test('game: take-back refused for the side on turn', () => {
   assert.strictEqual(g.board.get(0, 0), 'cross');
 });
 
-test('game: take-back is only one step', () => {
+test('game: take-back chains back through the moves, alternating sides', () => {
+  const g = createGame();
+  play(g, [[0, 0], [1, 1], [2, 2]]);
+  assert.strictEqual(g.takeBack('circle'), false); // cross moved last
+  assert.strictEqual(g.takeBack('cross'), true);
+  assert.strictEqual(g.board.get(2, 2), null);
+  assert.strictEqual(g.turn, 'cross');
+  assert.strictEqual(g.takeBack('cross'), false); // circle's move is the last one now
+  assert.strictEqual(g.takeBack('circle'), true);
+  assert.strictEqual(g.board.get(1, 1), null);
+  assert.strictEqual(g.turn, 'circle');
+  assert.strictEqual(g.takeBack('cross'), true);
+  assert.strictEqual(g.board.size, 0);
+  assert.strictEqual(g.turn, 'cross');
+  assert.strictEqual(g.lastMove, null);
+  assert.strictEqual(g.takeBack('circle'), false);
+  assert.strictEqual(g.takeBack('cross'), false);
+});
+
+test('game: after a take-back the previous move is the last move', () => {
+  const g = createGame();
+  play(g, [[0, 0], [1, 1], [2, 2]]);
+  g.takeBack('cross');
+  assert.deepStrictEqual(g.lastMove, { x: 1, y: 1, side: 'circle' });
+});
+
+test('game: restart forgets the move history', () => {
   const g = createGame();
   play(g, [[0, 0], [1, 1]]);
-  assert.strictEqual(g.takeBack('cross'), false);
-  assert.strictEqual(g.takeBack('circle'), true);
-  assert.strictEqual(g.takeBack('cross'), false);
-  assert.strictEqual(g.board.get(0, 0), 'cross');
+  g.restart();
+  play(g, [[5, 5]]);
+  assert.strictEqual(g.takeBack('cross'), true);
+  assert.strictEqual(g.takeBack('circle'), false);
+  assert.strictEqual(g.board.get(1, 1), null);
 });
 
 test('game: take-back on an empty board is refused', () => {

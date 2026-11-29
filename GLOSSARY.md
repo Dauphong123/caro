@@ -47,7 +47,7 @@ Five or more of one side's pieces unbroken in a row, column or diagonal that is 
 _Avoid_: line, win line
 
 **Take-back**:
-Removing your own last piece during the opponent's Turn, before they place; the Turn returns to you. Not allowed once a Five is made.
+Removing your own last piece during the opponent's Turn, before they place; the Turn returns to you. It chains: the piece before yours (the opponent's) is then the last piece, so they may take it back in turn, and so on back to an empty Board. Not allowed once a Five is made.
 _Avoid_: undo, veto
 
 **Blocked**:
