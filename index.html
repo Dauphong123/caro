@@ -249,11 +249,11 @@
   [data-theme="enamel"] .opening kbd { border-color: var(--sign-soft); }
   [data-theme="notebook"] .opening h1 { font-family: var(--hand); font-weight: 400; font-size: 84px; }
   [data-theme="notebook"] .opening-card { border-color: var(--grid); border-width: 1.5px; }
-  [data-theme="notebook"] .who-side { border-width: 1.5px; }
+  [data-theme="notebook"] .who-side { border: 0; padding: 0; }
   [data-theme="notebook"] .opening .start { background: var(--circle); color: #fff; border-color: var(--circle); }
   [data-theme="clean"] .opening h1 { font: 800 64px/1 var(--ui); letter-spacing: -.03em; }
   [data-theme="clean"] .opening-card { border-width: 1px; border-color: var(--line); }
-  [data-theme="clean"] .who-side { border-width: 1px; border-color: var(--line); background: #F9FAFB; }
+  [data-theme="clean"] .who-side { border: 0; padding: 0; background: none; }
   [data-theme="clean"] .opening .start { background: var(--ink); color: #fff; border-color: var(--ink); }
   [data-theme="stools"] .opening-card { border: 0; border-radius: 28px; box-shadow: 0 18px 48px rgba(42,47,51,.3); }
   [data-theme="stools"] .opening h1 { font-weight: 900; }
@@ -264,9 +264,9 @@
     .opening-card { padding: 26px 22px; }
     .opening h1, [data-theme="enamel"] .opening h1 { font-size: 72px; }
     .who { grid-template-columns: 1fr; }
-    .help { display: none; }
-    .score { top: 96px; }
-    .turn { top: 210px; }
+    .help, [data-theme] .help { left: 14px; right: 14px; width: auto; grid-template-columns: 1fr; gap: 10px; }
+    .score, [data-theme] .score { top: 96px; }
+    .turn { top: 194px; }
     [data-theme="enamel"] .side { width: 136px; height: 88px; padding: 11px 14px 8px; }
     [data-theme="enamel"] .side b { font-size: 50px; }
     [data-theme="enamel"] .side small, [data-theme="notebook"] .side small { display: none; }
@@ -275,7 +275,7 @@
     [data-theme="stools"] .side b { font-size: 40px; }
     [data-theme="stools"] .turn { top: 204px; }
     [data-theme="notebook"] .turn { display: none; }
-    .banner { top: 240px !important; }
+    .banner, [data-theme] .banner { top: auto; bottom: 14px; }
   }
   @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; }

@@ -548,6 +548,8 @@
     $('muteBtn').setAttribute('aria-pressed', 'true');
   }
   $('styleBtn').textContent = 'Style: ' + theme.current.label;
+  // on a phone the controls card would cover the board: start it closed there, H or Controls opens it
+  if (window.matchMedia('(max-width: 700px)').matches) toggleHelp();
   window.addEventListener('resize', resize);
   resize();
   renderStatus();
