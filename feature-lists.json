@@ -234,6 +234,52 @@
         }
       ],
       "notes": "Agreed 2026-11-29: (1) a Take back button under each side's score plate, in its colour; (2) always visible, disabled unless game.canTakeBack(side); (3) both clickable, each shows its key: Z for Cross, right-click for Circle; (4) Cross keys: WASD move, Space place, Z take back, E/Q zoom in/out, C centre; arrow keys removed; (5) Backspace, +/- and Enter no longer act for Cross; Enter stays for Play next game and the opening page; (6) M/H/T unchanged; (7) branch from feature/F002-styles (not merged to master); (8) key map in src/keys.js with unit tests, page tests, screenshots of all four Styles; (9) hold Shift: WASD slide the View; (10) the aiming square rides along, keeping its screen spot; (11) 3 squares per press, key repeat while held; (12) only on Cross's Turn, else the wrong-turn hint; (13) listed in Controls panel, README, and one opening-page line 'Hold Shift to look around'. ~~Keys matched by physical position (e.code)~~ -> fixed after review: on the user's QWERTZ keyboard that made the key labelled Y take back, so keys now match the printed letter (e.key). Step 2 also moved the Clean pill below the toolbar: before F003 it already ran under the toolbar at 1280-1440 px wide. No git remote: commits stay local. Branch built on feature/F002-styles, which is still unmerged."
+    },
+    {
+      "id": "F004",
+      "name": "Controls settings: rebind keys and swap devices",
+      "description": "A Keys panel where each side picks its device (Keyboard+Mouse, Mouse+Keyboard or Keyboard+Keyboard) and every key and mouse button can be rebound, saved in this browser.",
+      "status": "in_progress",
+      "created": "2026-11-29",
+      "completed": null,
+      "branch": "feature/F004-controls-settings",
+      "commit": null,
+      "files": [],
+      "tests": [],
+      "steps": [
+        {
+          "n": 1,
+          "title": "Controls module",
+          "status": "done",
+          "tests": [
+            "test/controls.test.js"
+          ],
+          "commit": null,
+          "date": "2026-11-29"
+        },
+        {
+          "n": 2,
+          "title": "Input wiring",
+          "status": "todo",
+          "tests": [],
+          "commit": null
+        },
+        {
+          "n": 3,
+          "title": "Keys panel",
+          "status": "todo",
+          "tests": [],
+          "commit": null
+        },
+        {
+          "n": 4,
+          "title": "Live labels and docs",
+          "status": "todo",
+          "tests": [],
+          "commit": null
+        }
+      ],
+      "notes": "Agreed 2026-11-29: (1) each side chooses Plays with: Keyboard / Mouse; at most one side on the mouse (picking Mouse flips the other to Keyboard); Keyboard+Keyboard allowed as two key sets (browser cannot tell keyboards apart). Pieces/colours unchanged. (2) Each keyboard side has its own set: up/left/down/right, place, take back, zoom in/out, centre, Look key (held). Defaults Cross: W A S D, Space, Z, E, Q, C, Left Shift. Circle: arrows, Enter, Backspace, ], [, , Right Shift. (3) Look key per side, never shared, rebindable; Left/Right Shift told apart by e.code; Ctrl/Alt/Win refused. (4) Global keys M/H/T one shared set, rebindable. (5) Mouse side: Place and Take back each left/right/middle click, swap on conflict; drag-pan and wheel-zoom fixed; mouse side has no Look key; its keys are kept for when it switches back. (6) Mouse buttons never selectable for keyboard rows or globals; mouse-side rows show only mouse choices, key rows hidden. (7) A key belongs to one action across both sets and globals; conflicts swap. (8) Refused keys: Tab, Esc, Ctrl, Alt, Win. Enter stays fixed as Start / Play next game but may also be bound as a Place key (the two never overlap). (9) Keys panel from a toolbar button like Scoreboard; click a row then press a key, Esc cancels; Reset to defaults; usable mid-game, key press while waiting goes only to rebinding. (10) Saved in localStorage caro.controls; corrupt -> defaults. (11) All labels update live: side plates (keyboard/mouse), Take back buttons, Controls panel, opening page, toolbar tooltips, turn hints. (12) Opening page follows bindings (Style key, each keyboard side Place key, Enter always). (13) Wrong-turn hint for the side not on Turn; take back follows existing rules. (14) Each keyboard side has its own aiming square in its colour, bright only on its Turn. (15) Tally stays by side; device swap does not reset the Session. (16) GLOSSARY/PRODUCT/README: Keyboard/Mouse Player = role by device; Cross/Circle = piece; new term Controls. (17) Branch from feature/F003-takeback-wasd. (18) Done = unit tests for controls module, page tests, headless Chrome check, screenshots of panel in all four Styles at 1280 and 390."
     }
   ]
 }
