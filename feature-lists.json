@@ -106,20 +106,71 @@
       "id": "F002",
       "name": "visual redesign with switchable styles",
       "description": "Redesign the caro page (impeccable + frontend-design) as four switchable Styles: Enamel House Plates (default), Notebook, Clean and Sidewalk Tea Stools, chosen by a Style button or T and remembered in this browser; rules, controls and copy unchanged.",
-      "status": "in_progress",
+      "status": "done",
       "created": "2026-11-29",
-      "completed": null,
+      "completed": "2026-11-29",
       "branch": "feature/F002-styles",
-      "commit": null,
-      "files": [],
-      "tests": [],
-      "steps": [
-        {"n": 1, "title": "Style module", "status": "done", "tests": ["test/theme.test.js"], "commit": null, "date": "2026-11-29"},
-        {"n": 2, "title": "Style token sets and restyled page", "status": "done", "tests": ["test/page.test.js"], "commit": null, "date": "2026-11-29"},
-        {"n": 3, "title": "Style switcher wiring, docs", "status": "done", "tests": ["test/page.test.js", "screenshots of all four Styles"], "commit": null, "date": "2026-11-29"},
-        {"n": 4, "title": "Opening page", "status": "done", "tests": ["test/page.test.js", "screenshots of the opening page in all four Styles, desktop and phone"], "commit": null, "date": "2026-11-29"}
+      "commit": "5875479",
+      "files": [
+        "index.html",
+        "src/theme.js",
+        "src/ui.js",
+        "README.md",
+        "GLOSSARY.md",
+        "PRODUCT.md",
+        "DESIGN.md",
+        ".impeccable/design.json",
+        ".impeccable/config.json"
       ],
-      "notes": "Direction rolled with impeccable concept-seed (seed:97b70cc34fd5db53); user chose to ship all four directions as Styles."
+      "tests": [
+        "test/theme.test.js",
+        "test/page.test.js"
+      ],
+      "steps": [
+        {
+          "n": 1,
+          "title": "Style module",
+          "status": "done",
+          "tests": [
+            "test/theme.test.js"
+          ],
+          "commit": "41255f8",
+          "date": "2026-11-29"
+        },
+        {
+          "n": 2,
+          "title": "Style token sets and restyled page",
+          "status": "done",
+          "tests": [
+            "test/page.test.js"
+          ],
+          "commit": "735cebd",
+          "date": "2026-11-29"
+        },
+        {
+          "n": 3,
+          "title": "Style switcher wiring, docs",
+          "status": "done",
+          "tests": [
+            "test/page.test.js",
+            "screenshots of all four Styles"
+          ],
+          "commit": "d7b375b",
+          "date": "2026-11-29"
+        },
+        {
+          "n": 4,
+          "title": "Opening page",
+          "status": "done",
+          "tests": [
+            "test/page.test.js",
+            "screenshots of the opening page in all four Styles, desktop and phone"
+          ],
+          "commit": "552011b",
+          "date": "2026-11-29"
+        }
+      ],
+      "notes": "Direction rolled with impeccable concept-seed (seed:97b70cc34fd5db53); user chose to ship all four directions as Styles. Review fixes in 5875479. Open: phone layout with controls card open not captured; Notebook hint contrast ~3.8:1."
     }
   ]
 }
