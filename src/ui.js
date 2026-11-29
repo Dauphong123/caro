@@ -14,10 +14,39 @@
   })();
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const css = getComputedStyle(document.documentElement);
-  const INK = { cross: css.getPropertyValue('--red').trim(), circle: css.getPropertyValue('--blue').trim() };
-  const RULE = css.getPropertyValue('--rule').trim();
-  const PAPER = css.getPropertyValue('--paper').trim();
+  // Board colours and piece style come from the active Style's CSS tokens.
+  const INK = { cross: '', circle: '' };
+  let RULE = '';
+  let PAPER = '';
+  let MARK = '';
+  let HAND = false;
+  let TEXTURE = null;
+  function readTokens() {
+    const css = getComputedStyle(document.documentElement);
+    const v = (name) => css.getPropertyValue(name).trim();
+    INK.cross = v('--cross');
+    INK.circle = v('--circle');
+    RULE = v('--grid');
+    PAPER = v('--board');
+    MARK = v('--mark');
+    HAND = v('--piece') === 'hand';
+    TEXTURE = v('--texture') === 'brushed' ? brushed(PAPER) : null;
+  }
+  // Fine vertical streaks of brushed aluminium, as a repeating fill.
+  function brushed(base) {
+    const c = document.createElement('canvas');
+    c.width = 7;
+    c.height = 1;
+    const g = c.getContext('2d');
+    g.fillStyle = base;
+    g.fillRect(0, 0, 7, 1);
+    g.fillStyle = 'rgba(255,255,255,.22)';
+    g.fillRect(1, 0, 1, 1);
+    g.fillStyle = 'rgba(0,0,0,.05)';
+    g.fillRect(4, 0, 2, 1);
+    return c;
+  }
+  readTokens();
   const FOLLOW_MARGIN = 120;
   const DRAW_MS = 180;
 
@@ -66,11 +95,24 @@
     const mx = p.x + s / 2;
     const my = p.y + s / 2;
     const r = s * 0.32;
-    const j = (i) => rand(x, y, i) * s * 0.07;
+    const j = (i) => (HAND ? rand(x, y, i) * s * 0.07 : 0);
     ctx.strokeStyle = INK[side];
-    ctx.lineWidth = Math.max(2, s * 0.085);
+    ctx.lineWidth = Math.max(2, s * (HAND ? 0.085 : 0.1));
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
+    if (!HAND) {
+      // clean strokes: two straight bars, or one even ring drawn as a sweep
+      const k = r * 0.86;
+      if (side === 'cross') {
+        stroke(mx - k, my - k, mx + k, my + k, mx, my, Math.min(1, t * 2));
+        stroke(mx + k, my - k, mx - k, my + k, mx, my, Math.max(0, t * 2 - 1));
+      } else {
+        ctx.beginPath();
+        ctx.arc(mx, my, r * 0.92, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * t);
+        ctx.stroke();
+      }
+      return;
+    }
     if (side === 'cross') {
       stroke(mx - r + j(1), my - r + j(2), mx + r + j(3), my + r + j(4), mx + j(5), my + j(6), Math.min(1, t * 2));
       stroke(mx + r + j(7), my - r + j(8), mx - r + j(9), my + r + j(10), mx + j(11), my + j(12), Math.max(0, t * 2 - 1));
@@ -94,25 +136,46 @@
   function draw(now) {
     const w = view.width;
     const h = view.height;
-    ctx.fillStyle = PAPER;
+    ctx.fillStyle = TEXTURE ? ctx.createPattern(TEXTURE, 'repeat') : PAPER;
     ctx.fillRect(0, 0, w, h);
 
     // grid
     const r = view.visibleCells();
     ctx.strokeStyle = RULE;
-    ctx.lineWidth = 1;
+    // exactly one device pixel wide, snapped to the device grid at any zoom or display scale
+    const dpr = window.devicePixelRatio || 1;
+    const snap = (v) => (Math.round(v * dpr) + 0.5) / dpr;
+    ctx.lineWidth = 1 / dpr;
     ctx.beginPath();
     for (let x = r.x0; x <= r.x1 + 1; x++) {
-      const sx = Math.round(view.cellToScreen(x, 0).x) + 0.5;
+      const sx = snap(view.cellToScreen(x, 0).x);
       ctx.moveTo(sx, 0);
       ctx.lineTo(sx, h);
     }
     for (let y = r.y0; y <= r.y1 + 1; y++) {
-      const sy = Math.round(view.cellToScreen(0, y).y) + 0.5;
+      const sy = snap(view.cellToScreen(0, y).y);
       ctx.moveTo(0, sy);
       ctx.lineTo(w, sy);
     }
     ctx.stroke();
+
+    // the winning Five, struck through in the winner's colour
+    if (game.winCells && game.winCells.length) {
+      const a = view.cellToScreen(game.winCells[0].x, game.winCells[0].y);
+      const last = game.winCells[game.winCells.length - 1];
+      const b = view.cellToScreen(last.x, last.y);
+      const s = view.cell;
+      ctx.save();
+      ctx.globalAlpha = 0.22;
+      ctx.strokeStyle = INK[game.winner];
+      ctx.lineWidth = s * 0.62;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(a.x + s / 2, a.y + s / 2);
+      ctx.lineTo(b.x + s / 2, b.y + s / 2);
+      ctx.stroke();
+      ctx.restore();
+    }
 
     // pieces
     let animating = false;
@@ -125,6 +188,17 @@
         else ink = null;
       }
       drawPiece(pc.x, pc.y, pc.side, t);
+    }
+
+    // last move ringed, so both players can find it at a glance
+    if (game.lastMove && !game.winner) {
+      const lp = view.cellToScreen(game.lastMove.x, game.lastMove.y);
+      ctx.save();
+      ctx.strokeStyle = MARK;
+      ctx.lineWidth = 1.5;
+      roundRect(lp.x + 2.5, lp.y + 2.5, view.cell - 4, view.cell - 4, Math.min(6, view.cell * 0.15));
+      ctx.stroke();
+      ctx.restore();
     }
 
     // keyboard cursor (always shown so Cross can aim; faint when it is not Cross's Turn)
@@ -178,6 +252,10 @@
     $('circleScore').textContent = game.score.circle;
     $('crossSide').classList.toggle('on', !game.winner && game.turn === 'cross');
     $('circleSide').classList.toggle('on', !game.winner && game.turn === 'circle');
+    const side = game.winner || game.turn;
+    const note = $('turnNote');
+    note.textContent = (side === 'cross' ? 'Cross' : 'Circle') + (game.winner ? ' wins' : ' to move');
+    note.className = 'turn ' + side;
   }
 
   let hintTimer = 0;
