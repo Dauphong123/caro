@@ -4,6 +4,24 @@
 
   const other = (side) => (side === 'cross' ? 'circle' : 'cross');
 
+  const SIDES = ['cross', 'circle'];
+  const isCount = (n) => Number.isInteger(n) && n >= 0;
+
+  // Rebuilds a saved game by replaying its moves through the normal rules; throws on anything illegal.
+  function restore(g, snap) {
+    const bad = () => new Error('invalid saved game');
+    if (!snap || !SIDES.includes(snap.firstMover) || !Array.isArray(snap.moves)) throw bad();
+    const score = snap.score || {};
+    if (!isCount(score.cross) || !isCount(score.circle)) throw bad();
+    g.firstMover = snap.firstMover;
+    g.turn = snap.firstMover;
+    for (const m of snap.moves) {
+      if (!m || g.winner || !Number.isInteger(m.x) || !Number.isInteger(m.y)) throw bad();
+      if (!g.place(m.side, m.x, m.y, true)) throw bad();
+    }
+    g.score = { cross: score.cross, circle: score.circle };
+  }
+
   function createGame(opts = {}) {
     const onWin = opts.onWin || function () {};
     const board = deps.createBoard();
@@ -17,7 +35,7 @@
       lastMove: null,
       score: { cross: 0, circle: 0 },
 
-      place(side, x, y) {
+      place(side, x, y, replaying) {
         if (g.winner || side !== g.turn) return false;
         if (!board.place(x, y, side)) return false;
         g.lastMove = { x, y, side };
@@ -26,8 +44,10 @@
         if (five) {
           g.winner = side;
           g.winCells = five;
-          g.score[side]++;
-          onWin(side);
+          if (!replaying) {
+            g.score[side]++;
+            onWin(side);
+          }
         } else {
           g.turn = other(side);
         }
@@ -65,7 +85,17 @@
       resetScore() {
         g.score = { cross: 0, circle: 0 };
       },
+
+      // What the Server saves: enough to rebuild this game by replaying the moves.
+      toJSON() {
+        return {
+          firstMover: g.firstMover,
+          score: { ...g.score },
+          moves: moves.map((m) => ({ ...m })),
+        };
+      },
     };
+    if (opts.from) restore(g, opts.from);
     return g;
   }
 

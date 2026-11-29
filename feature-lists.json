@@ -309,6 +309,59 @@
         }
       ],
       "notes": "Agreed 2026-11-29: (1) each side chooses Plays with: Keyboard / Mouse; at most one side on the mouse (picking Mouse flips the other to Keyboard); Keyboard+Keyboard allowed as two key sets (browser cannot tell keyboards apart). Pieces/colours unchanged. (2) Each keyboard side has its own set: up/left/down/right, place, take back, zoom in/out, centre, Look key (held). Defaults Cross: W A S D, Space, Z, E, Q, C, Left Shift. Circle: arrows, Enter, Backspace, ], [, , Right Shift. (3) Look key per side, never shared, rebindable; Left/Right Shift told apart by e.code; Ctrl/Alt/Win refused. (4) Global keys M/H/T one shared set, rebindable. (5) Mouse side: Place and Take back each left/right/middle click, swap on conflict; drag-pan and wheel-zoom fixed; mouse side has no Look key; its keys are kept for when it switches back. (6) Mouse buttons never selectable for keyboard rows or globals; mouse-side rows show only mouse choices, key rows hidden. (7) A key belongs to one action across both sets and globals; conflicts swap. (8) Refused keys: Tab, Esc, Ctrl, Alt, Win. Enter stays fixed as Start / Play next game but may also be bound as a Place key (the two never overlap). (9) Keys panel from a toolbar button like Scoreboard; click a row then press a key, Esc cancels; Reset to defaults; usable mid-game, key press while waiting goes only to rebinding. (10) Saved in localStorage caro.controls; corrupt -> defaults. (11) All labels update live: side plates (keyboard/mouse), Take back buttons, Controls panel, opening page, toolbar tooltips, turn hints. (12) Opening page follows bindings (Style key, each keyboard side Place key, Enter always). (13) Wrong-turn hint for the side not on Turn; take back follows existing rules. (14) Each keyboard side has its own aiming square in its colour, bright only on its Turn. (15) Tally stays by side; device swap does not reset the Session. (16) GLOSSARY/PRODUCT/README: Keyboard/Mouse Player = role by device; Cross/Circle = piece; new term Controls. (17) Branch from feature/F003-takeback-wasd. (18) Done = unit tests for controls module, page tests, headless Chrome check, screenshots of panel in all four Styles at 1280 and 390. Done 2026-11-29: src/keys.js replaced by src/controls.js (storage key caro.controls). Two page tests from F003 updated: the default Look key now shows as Left Shift. Browser checks were run from scratch scripts over the Chrome DevTools protocol and are not kept in the repo. No git remote: commits stay local."
+    },
+    {
+      "id": "F005",
+      "name": "frontend/backend split",
+      "description": "Split the game into a frontend that draws the page and a backend server that stores the moves, preparing for online play.",
+      "status": "in_progress",
+      "created": "2026-11-29",
+      "completed": null,
+      "branch": "feature/F005-frontend-backend",
+      "commit": null,
+      "files": [],
+      "tests": [],
+      "steps": [
+        {
+          "n": 1,
+          "title": "Save and rebuild a game",
+          "status": "done",
+          "tests": [
+            "test/game.test.js (toJSON, from)"
+          ],
+          "commit": null,
+          "date": "2026-11-29"
+        },
+        {
+          "n": 2,
+          "title": "Store",
+          "status": "in_progress",
+          "tests": [],
+          "commit": null
+        },
+        {
+          "n": 3,
+          "title": "Server",
+          "status": "todo",
+          "tests": [],
+          "commit": null
+        },
+        {
+          "n": 4,
+          "title": "Page as WebSocket client",
+          "status": "todo",
+          "tests": [],
+          "commit": null
+        },
+        {
+          "n": 5,
+          "title": "Docs",
+          "status": "todo",
+          "tests": [],
+          "commit": null
+        }
+      ],
+      "notes": "Agreed 2026-11-29: (0) pre-existing chained take-back/aim-while-waiting committed separately on F004 (09f2998); F005 branches from F004. (1) Node built-in http server, npm start, port 3000 (PORT env). (2) Server authoritative: runs shared src/board, rules, game; page sends intents and draws server state. (3) WebSocket via the ws package (first dependency). WebSocket is not by itself more secure; TLS (wss) comes from a host/proxy later; page uses wss when served over https. Page opens ws://<host>/ws; sends JSON {type:place,side,x,y}|takeBack|restart|nextGame|resetScore; server broadcasts full state to all pages after each change; refusals {type:error,reason} only to sender. Lost connection: hint Disconnected, reconnecting..., retry every 2 s, input ignored. (4) Storage: data/games/<id>.json per game (moves, firstMover, score, winner), written after every action; gitignored; game rebuilt by replaying moves. (5) Server owns the game (moves, Turn, winner, take-back, tally); Scoreboard history, Controls, Style, sound, view stay in browser localStorage. (6) No file:// mode; served by the server. (7) Server keeps one current game id in data/current.json; any page joins it; no id in URL; Restart/Next game/Reset score act on it. (8) Piece drawn only after server confirms. (9) Done = store unit tests, WebSocket tests against a real local server, existing tests green, headless Chrome: win, take back, reload resumes, second tab sees moves live."
     }
   ]
 }
