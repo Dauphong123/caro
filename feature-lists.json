@@ -1,0 +1,18 @@
+{
+  "features": [
+    {
+      "id": "F001",
+      "name": "playable caro game",
+      "description": "Local two-player caro on an unlimited board: keyboard Cross (red) vs mouse Circle (blue), take-back, restart, sounds, and a Scoreboard kept across Sessions.",
+      "status": "open",
+      "created": "2026-11-29",
+      "completed": null,
+      "branch": null,
+      "commit": null,
+      "files": [],
+      "tests": [],
+      "steps": [],
+      "notes": ""
+    }
+  ]
+}
