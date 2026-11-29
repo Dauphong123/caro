@@ -101,6 +101,24 @@
         }
       ],
       "notes": "No git remote: commits stay local, pushes skipped. Git needs safe.directory for D:/app/caro (filesystem does not record ownership)."
+    },
+    {
+      "id": "F002",
+      "name": "visual redesign with switchable styles",
+      "description": "Redesign the caro page (impeccable + frontend-design) as four switchable Styles: Enamel House Plates (default), Notebook, Clean and Sidewalk Tea Stools, chosen by a Style button or T and remembered in this browser; rules, controls and copy unchanged.",
+      "status": "in_progress",
+      "created": "2026-11-29",
+      "completed": null,
+      "branch": "feature/F002-styles",
+      "commit": null,
+      "files": [],
+      "tests": [],
+      "steps": [
+        {"n": 1, "title": "Style module", "status": "done", "tests": ["test/theme.test.js"], "commit": null, "date": "2026-11-29"},
+        {"n": 2, "title": "Style token sets and restyled page", "status": "todo", "tests": ["test/page.test.js"], "commit": null},
+        {"n": 3, "title": "Style switcher wiring, docs", "status": "todo", "tests": ["test/page.test.js", "manual browser check"], "commit": null}
+      ],
+      "notes": "Direction rolled with impeccable concept-seed (seed:97b70cc34fd5db53); user chose to ship all four directions as Styles."
     }
   ]
 }
