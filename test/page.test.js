@@ -57,6 +57,21 @@ test('README documents the Style switch', () => {
   for (const t of THEMES) assert.ok(readme.includes(t.label), `README misses ${t.label}`);
 });
 
+test('page opens on the opening page with a Start button and a Style picker', () => {
+  assert.match(html, /<section class="opening" id="opening"/);
+  assert.match(html, /<button id="startBtn"[^>]*>Start playing<\/button>/);
+  assert.match(html, /id="styleChoices"/);
+  assert.match(html, /Cross plays with the keyboard/);
+  assert.match(html, /Circle plays with the mouse/);
+});
+
+test('ui closes the opening page with Start or Enter and lists every Style on it', () => {
+  const ui = fs.readFileSync(path.join(__dirname, '..', 'src', 'ui.js'), 'utf8');
+  assert.match(ui, /onClick\('startBtn'/);
+  assert.match(ui, /C\.THEMES/);
+  assert.match(ui, /function closeOpening/);
+});
+
 test('page loads theme.js before ui.js', () => {
   const a = html.indexOf('src/theme.js');
   const b = html.indexOf('src/ui.js');

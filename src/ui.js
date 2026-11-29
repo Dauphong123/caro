@@ -342,6 +342,16 @@
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const k = e.key;
 
+    // the opening page takes only Enter/Space (start) and T (style); Tab still moves between its buttons
+    if (!$('opening').hidden) {
+      if (k === 't' || k === 'T') applyTheme(theme.next());
+      else if ((k === 'Enter' || k === ' ') && !(document.activeElement instanceof HTMLButtonElement)) {
+        e.preventDefault();
+        closeOpening();
+      }
+      return;
+    }
+
     // keys that work whatever the Turn
     if (k === 'm' || k === 'M') return toggleMute();
     if (k === 'h' || k === 'H') return toggleHelp();
@@ -473,7 +483,23 @@
   function applyTheme(t) {
     document.documentElement.dataset.theme = t.id;
     $('styleBtn').textContent = 'Style: ' + t.label;
+    for (const b of $('styleChoices').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.style === t.id));
     readTokens();
+    redraw();
+  }
+
+  // ---------- opening page ----------
+  for (const t of C.THEMES) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = t.label;
+    b.dataset.style = t.id;
+    b.setAttribute('aria-pressed', String(t.id === theme.current.id));
+    b.addEventListener('click', () => applyTheme(theme.set(t.id)));
+    $('styleChoices').append(b);
+  }
+  function closeOpening() {
+    $('opening').hidden = true;
     redraw();
   }
 
@@ -513,6 +539,7 @@
   onClick('muteBtn', toggleMute);
   onClick('helpBtn', toggleHelp);
   onClick('styleBtn', () => applyTheme(theme.next()));
+  onClick('startBtn', closeOpening);
   onClick('nextBtn', nextGame);
 
   // ---------- start ----------

@@ -156,7 +156,7 @@
   [data-theme="notebook"] .turn { display: none; }
   [data-theme="notebook"] button { font-weight: 400; font-size: 14px; border-width: 1.5px; }
   [data-theme="notebook"] button:hover { border-color: var(--ink-soft); background: var(--btn-bg); }
-  [data-theme="notebook"] .help { border: 1.5px solid var(--grid); font-size: 13px; padding: 12px 16px; width: 520px; }
+  [data-theme="notebook"] .help { border: 1.5px solid var(--grid); font-size: 13px; padding: 12px 16px; width: 560px; }
   [data-theme="notebook"] .help h2, [data-theme="notebook"] .board-panel h2, [data-theme="notebook"] .banner h1 { font-family: var(--hand); }
   [data-theme="notebook"] .board-panel h2 { font-size: 20px; }
   [data-theme="notebook"] .banner { top: 64px; }
@@ -206,7 +206,64 @@
   [data-theme="stools"] .banner .card { border-radius: 24px; border: 0; }
   [data-theme="stools"] .banner h1 { font-weight: 900; }
 
+  /* ---------- Opening page ---------- */
+  .opening {
+    position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 14px; overflow: auto;
+    background: color-mix(in srgb, var(--board) 80%, transparent);
+  }
+  .opening[hidden] { display: none; }
+  .opening-card {
+    width: min(660px, 100%); padding: 34px 40px 32px; border-radius: 14px;
+    background: var(--surface); color: var(--ink); border: 2px solid var(--line);
+    box-shadow: 0 18px 48px rgba(30,43,46,.18);
+  }
+  .opening h1 { margin: 0; font: 700 96px/.9 var(--numerals); letter-spacing: -.01em; }
+  .opening .lede { margin: 10px 0 24px; color: var(--ink-soft); }
+  .who { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+  .who-side { padding: 14px 16px; border-radius: 10px; border: 2px solid var(--fill); }
+  .who-side.cross { --fill: var(--cross); }
+  .who-side.circle { --fill: var(--circle); }
+  .who-side h2 { margin: 0 0 4px; font: 700 15px var(--ui); color: var(--fill); }
+  .who-side p { margin: 0; color: var(--ink-soft); }
+  .opening .rule { margin: 0 0 22px; color: var(--ink-soft); }
+  .styles { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 26px; }
+  .styles span { font-weight: 700; margin-right: 6px; }
+  .start-row { display: flex; align-items: center; gap: 12px; color: var(--ink-soft); }
+  .opening .start { font-size: 17px; padding: 10px 22px; background: var(--btn-on); color: var(--btn-on-ink); border-color: var(--btn-on); }
+  .opening .start:hover { filter: brightness(1.15); }
+  .opening kbd { font: 13px var(--ui); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; }
+
+  /* Enamel: the opening page is an iron street sign with the two side plates mounted on it */
+  [data-theme="enamel"] .opening-card {
+    background: var(--sign); color: #fff; border: 0;
+    box-shadow: inset 0 0 0 8px var(--sign), inset 0 0 0 11px #fff, 0 18px 48px rgba(30,43,46,.3);
+    padding: 40px 46px 38px;
+  }
+  [data-theme="enamel"] .opening h1 { font-size: 120px; font-stretch: 75%; }
+  [data-theme="enamel"] .opening .lede, [data-theme="enamel"] .opening .rule, [data-theme="enamel"] .start-row { color: var(--sign-soft); }
+  [data-theme="enamel"] .who-side { background: var(--fill); border: 0; box-shadow: inset 0 0 0 5px var(--fill), inset 0 0 0 7px #fff; padding: 16px 18px; }
+  [data-theme="enamel"] .who-side h2, [data-theme="enamel"] .who-side p { color: #fff; }
+  [data-theme="enamel"] .opening .styles button { background: transparent; color: #fff; border-color: var(--sign-soft); }
+  [data-theme="enamel"] .opening .styles button[aria-pressed="true"] { background: #fff; color: var(--ink); border-color: #fff; }
+  [data-theme="enamel"] .opening .start { background: #fff; color: var(--ink); border-color: #fff; }
+  [data-theme="enamel"] .opening kbd { border-color: var(--sign-soft); }
+  [data-theme="notebook"] .opening h1 { font-family: var(--hand); font-weight: 400; font-size: 84px; }
+  [data-theme="notebook"] .opening-card { border-color: var(--grid); border-width: 1.5px; }
+  [data-theme="notebook"] .who-side { border-width: 1.5px; }
+  [data-theme="notebook"] .opening .start { background: var(--circle); color: #fff; border-color: var(--circle); }
+  [data-theme="clean"] .opening h1 { font: 800 64px/1 var(--ui); letter-spacing: -.03em; }
+  [data-theme="clean"] .opening-card { border-width: 1px; border-color: var(--line); }
+  [data-theme="clean"] .who-side { border-width: 1px; border-color: var(--line); background: #F9FAFB; }
+  [data-theme="clean"] .opening .start { background: var(--ink); color: #fff; border-color: var(--ink); }
+  [data-theme="stools"] .opening-card { border: 0; border-radius: 28px; box-shadow: 0 18px 48px rgba(42,47,51,.3); }
+  [data-theme="stools"] .opening h1 { font-weight: 900; }
+  [data-theme="stools"] .who-side { border: 0; border-radius: 20px; background: var(--fill); }
+  [data-theme="stools"] .who-side h2, [data-theme="stools"] .who-side p { color: #fff; }
+
   @media (max-width: 700px) {
+    .opening-card { padding: 26px 22px; }
+    .opening h1, [data-theme="enamel"] .opening h1 { font-size: 72px; }
+    .who { grid-template-columns: 1fr; }
     .help { display: none; }
     .score { top: 96px; }
     .turn { top: 210px; }
@@ -281,6 +338,20 @@
 </div>
 
 <div class="hint" id="hint" role="status"></div>
+
+<section class="opening" id="opening" aria-labelledby="openingTitle">
+  <div class="opening-card">
+    <h1 id="openingTitle">Caro</h1>
+    <p class="lede">Five in a row on a board with no edges. Two players, one computer.</p>
+    <div class="who">
+      <div class="who-side cross"><h2>Cross plays with the keyboard</h2><p>Arrows or WASD to aim, Space to place.</p></div>
+      <div class="who-side circle"><h2>Circle plays with the mouse</h2><p>Click a square to place, drag to look around.</p></div>
+    </div>
+    <p class="rule">Cross moves first. Five in a row wins, unless both ends are capped. After each game the loser starts.</p>
+    <div class="styles" id="styleChoices" role="group" aria-label="Style"><span>Style</span></div>
+    <div class="start-row"><button id="startBtn" class="start">Start playing</button> <span>or press <kbd>Enter</kbd></span></div>
+  </div>
+</section>
 
 <script src="src/board.js"></script>
 <script src="src/rules.js"></script>

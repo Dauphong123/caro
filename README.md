@@ -2,6 +2,8 @@
 
 Local two-player caro (five-in-a-row) on an unlimited board. Double-click `index.html` to play; no install, no internet needed.
 
+The game opens on a short opening page: who plays with what, the rule, and a Style picker. Press Enter or **Start playing** to begin.
+
 ## Rules
 
 - **Cross (red)** plays with the keyboard, **Circle (blue)** with the mouse. Cross moves first in the first game; after that the loser of each game moves first.

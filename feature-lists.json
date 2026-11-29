@@ -117,7 +117,7 @@
         {"n": 1, "title": "Style module", "status": "done", "tests": ["test/theme.test.js"], "commit": null, "date": "2026-11-29"},
         {"n": 2, "title": "Style token sets and restyled page", "status": "done", "tests": ["test/page.test.js"], "commit": null, "date": "2026-11-29"},
         {"n": 3, "title": "Style switcher wiring, docs", "status": "done", "tests": ["test/page.test.js", "screenshots of all four Styles"], "commit": null, "date": "2026-11-29"},
-        {"n": 4, "title": "Opening page", "status": "in_progress", "tests": ["test/page.test.js", "manual browser check"], "commit": null}
+        {"n": 4, "title": "Opening page", "status": "done", "tests": ["test/page.test.js", "screenshots of the opening page in all four Styles, desktop and phone"], "commit": null, "date": "2026-11-29"}
       ],
       "notes": "Direction rolled with impeccable concept-seed (seed:97b70cc34fd5db53); user chose to ship all four directions as Styles."
     }
