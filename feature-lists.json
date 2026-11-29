@@ -49,22 +49,23 @@
           "tests": [
             "test/game.test.js"
           ],
-          "commit": null,
+          "commit": "bf31070",
           "date": "2026-11-29"
         },
         {
           "n": 5,
           "title": "Scoreboard",
-          "status": "in_progress",
+          "status": "done",
           "tests": [
             "test/scoreboard.test.js"
           ],
-          "commit": null
+          "commit": null,
+          "date": "2026-11-29"
         },
         {
           "n": 6,
           "title": "View",
-          "status": "todo",
+          "status": "in_progress",
           "tests": [
             "test/view.test.js"
           ],
