@@ -111,7 +111,7 @@ test('ui lights each Take back button only when that side may take back, and wir
 test('Controls panel lists the WASD-cluster keys for Cross and no arrows, Backspace or Enter', () => {
   const help = html.match(/<section class="help" id="help">([\s\S]*?)<\/section>/)[1];
   const cross = help.match(/<h2 class="cross">[\s\S]*?<\/ul>/)[0];
-  for (const k of ['W', 'A', 'S', 'D', 'Space', 'Z', 'Q', 'E', 'C', 'Shift']) assert.match(cross, new RegExp(`<kbd>${k}</kbd>`), `Controls miss ${k}`);
+  for (const k of ['W', 'A', 'S', 'D', 'Space', 'Z', 'Q', 'E', 'C', 'Left Shift']) assert.match(cross, new RegExp(`<kbd>${k}</kbd>`), `Controls miss ${k}`);
   assert.match(cross, /look around/i);
   assert.doesNotMatch(cross, /[←↑↓→]|Arrow|Backspace|Enter|<kbd>\+<\/kbd>|<kbd>−<\/kbd>/);
 });
@@ -120,7 +120,7 @@ test('opening page tells Cross the new keys and how to look around', () => {
   const who = html.match(/<div class="who-side cross">([\s\S]*?)<\/div>/)[1];
   assert.doesNotMatch(who, /Arrows/);
   assert.match(who, /WASD/);
-  assert.match(who, /Hold Shift to look around/);
+  assert.match(who, /Hold Left Shift to look around/);
 });
 
 test('README controls table documents the new Cross keys', () => {
@@ -182,4 +182,36 @@ test('ui builds the Keys panel from the Controls and rebinds with the next key, 
   assert.match(ui, /controls\.reset\(\)/);
   assert.match(ui, /k === 'Escape'/);
   assert.match(ui, /onClick\('keysBtn'/);
+});
+
+// ---------- F004: every key label comes from the Controls ----------
+
+test('ui draws every key label from the Controls and redraws them on each change', () => {
+  const ui = fs.readFileSync(path.join(__dirname, '..', 'src', 'ui.js'), 'utf8');
+  assert.match(ui, /function renderLabels/);
+  assert.match(ui, /controls\.onChange\(\(\) => \{[\s\S]*?renderLabels\(\)/);
+  for (const spot of ['crossTakeBack', 'circleTakeBack', 'muteBtn', 'helpBtn', 'styleBtn', 'who-side', 'data-help'])
+    assert.ok(ui.includes(spot), `renderLabels misses ${spot}`);
+  assert.doesNotMatch(ui, /plays with the mouse\.|plays with the keyboard\./, 'no fixed device in hints');
+});
+
+test('Controls panel has a column per side that the ui can fill', () => {
+  assert.match(html, /<section class="help" id="help">\s*<div data-help="cross">/);
+  assert.match(html, /<div data-help="circle">/);
+});
+
+test('GLOSSARY: Cross and Circle are pieces; Keyboard/Mouse Player are roles by device; Controls defined', () => {
+  const g = fs.readFileSync(path.join(__dirname, '..', 'GLOSSARY.md'), 'utf8');
+  assert.doesNotMatch(g, /Always belongs to the (Keyboard|Mouse) Player/);
+  assert.match(g, /\*\*Controls\*\*:/);
+  assert.match(g, /\*\*Look key\*\*:/);
+});
+
+test('PRODUCT and README describe choosing devices and the Keys panel', () => {
+  const p = fs.readFileSync(path.join(__dirname, '..', 'PRODUCT.md'), 'utf8');
+  assert.doesNotMatch(p, /Cross plays only with the keyboard/);
+  assert.match(p, /Keys panel/);
+  const readme = fs.readFileSync(path.join(__dirname, '..', 'README.md'), 'utf8');
+  assert.match(readme, /## Changing keys and devices/);
+  assert.match(readme, /Keyboard \+ Keyboard/);
 });

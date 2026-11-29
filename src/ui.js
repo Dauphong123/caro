@@ -714,6 +714,60 @@
     if (e.detail > 0) b.blur();
   });
 
+  // ---------- key labels: plates, Take back buttons, Controls panel, opening page, tooltips ----------
+
+  const MOVES = ['up', 'left', 'down', 'right'];
+  const cap = (s) => s[0].toUpperCase() + s.slice(1);
+  function kbd(label) {
+    const k = document.createElement('kbd');
+    k.textContent = label;
+    return k;
+  }
+  function li(...parts) {
+    const el = document.createElement('li');
+    el.append(...parts);
+    return el;
+  }
+  function renderLabels() {
+    for (const side of SIDES) {
+      const device = controls.device(side);
+      const kb = device === 'keyboard';
+      const L = (a) => controls.label(side + '.' + a);
+      const moves = () => MOVES.map((a) => kbd(L(a)));
+      $(side + 'Side').querySelector('small').textContent = device;
+      $(side + 'TakeBack').querySelector('kbd').textContent = kb ? L('takeBack') : controls.mouseLabel('takeBack');
+
+      const col = document.querySelector('[data-help="' + side + '"]');
+      col.querySelector('h2').textContent = NAME[side] + ', ' + device;
+      col.querySelector('ul').replaceChildren(
+        ...(kb
+          ? [
+              li(...moves(), ' move, ', kbd(L('place')), ' place'),
+              li(kbd(L('takeBack')), ' take back your move'),
+              li('Hold ', kbd(L('look')), ' + ', ...moves(), ' look around'),
+              li(kbd(L('zoomIn')), ' ', kbd(L('zoomOut')), ' zoom in/out, ', kbd(L('centre')), ' centre'),
+            ]
+          : [
+              li(cap(controls.mouseLabel('place')) + ' to place'),
+              li(cap(controls.mouseLabel('takeBack')) + ' to take back your move'),
+              li('Or click your Take back button'),
+              li('Drag to move the board, wheel to zoom'),
+            ])
+      );
+
+      const who = document.querySelector('.who-side.' + side);
+      who.querySelector('h2').textContent = NAME[side] + ' plays with the ' + device;
+      const aim = MOVES.map(L);
+      const aimText = aim.every((l) => /^\p{L}$/u.test(l)) ? aim.join('') : aim.join(' ');
+      who.querySelector('p').textContent = kb
+        ? aimText + ' to aim, ' + L('place') + ' to place, ' + L('takeBack') + ' to take back. Hold ' + L('look') + ' to look around.'
+        : cap(controls.mouseLabel('place')) + ' a square to place, drag to look around.';
+    }
+    $('muteBtn').title = controls.label('global.mute');
+    $('helpBtn').title = controls.label('global.help');
+    $('styleBtn').title = controls.label('global.style') + ': switch to the next style';
+  }
+
   // ---------- start ----------
   if (sound.muted) {
     $('muteBtn').textContent = 'Sound off';
@@ -730,8 +784,10 @@
   // exposed for debugging in the console
   controls.onChange(() => {
     renderKeys();
+    renderLabels();
     afterTurnChange();
   });
   renderKeys();
+  renderLabels();
   window.caro = { game, view, scoreboard, cursors, controls };
 })();

@@ -2,11 +2,11 @@
 
 Local two-player caro (five-in-a-row) on an unlimited board. Double-click `index.html` to play; no install, no internet needed.
 
-The game opens on a short opening page: who plays with what, the rule, and a Style picker. Press Enter or **Start playing** to begin.
+The game opens on a short opening page: who plays with what, the rule, and a Style picker. Press Enter (or a keyboard side's Place key) or **Start playing** to begin.
 
 ## Rules
 
-- **Cross (red)** plays with the keyboard, **Circle (blue)** with the mouse. Cross moves first in the first game; after that the loser of each game moves first.
+- **Cross (red)** plays with the keyboard and **Circle (blue)** with the mouse, unless you change it in the **Keys** panel. Cross moves first in the first game; after that the loser of each game moves first.
 - Five or more in a row (across, down or diagonal) wins, unless the opponent has capped **both** ends.
 - No move timer. The board has no edges.
 - **Take-back:** right after your move, until the opponent places, you may take it back once. Not after a win.
@@ -14,21 +14,33 @@ The game opens on a short opening page: who plays with what, the rule, and a Sty
 
 ## Controls
 
+The defaults (every key and button can be changed, see below):
+
 | | Cross (keyboard) | Circle (mouse) |
 |---|---|---|
 | Aim / place | WASD, then Space | Click a square |
 | Take back | Z | Right-click |
-| View | Hold Shift + WASD to look around (3 squares a press, the aim rides along), `Q` / `E` zoom out/in, `C` centre on last move (the view also follows the cursor) | Drag to move, wheel to zoom |
+| View | Hold Left Shift + WASD to look around (3 squares a press, the aim rides along), `Q` / `E` zoom out/in, `C` centre on last move (the view also follows the cursor) | Drag to move, wheel to zoom |
 
-All of Cross's keys sit around WASD and are matched by the letter on the key (Z is Z on QWERTZ too); the arrow keys are not used. Each side also has a **Take back button** under its score: it lights up only while that side may take back, and either player can click it.
+All of Cross's keys sit around WASD. Letters are matched by the letter printed on the key (Z is Z on QWERTZ too); other keys by their place on the keyboard, so Shift cannot change them. Each side also has a **Take back button** under its score: it lights up only while that side may take back, and either player can click it.
 
 Either player: `M` sound on/off, `H` show/hide controls, `T` next style, Enter or "Play next game" after a win.
+
+## Changing keys and devices
+
+Open **Keys** in the toolbar (Esc closes it). Everything there is saved in this browser; **Reset to defaults** puts it all back.
+
+- **Who plays with what.** Each side chooses Keyboard or Mouse. Only one side can have the mouse, so the setups are Keyboard + Mouse, Mouse + Keyboard and Keyboard + Keyboard. The pieces and colours never change: Cross is always red X and moves first in a new Session.
+- **Keyboard + Keyboard.** Each side has its own set of keys. Circle's keyboard defaults are the arrows to move, Enter to place, Backspace to take back, `]` / `[` to zoom in/out, `\` to centre, and Right Shift to look around. A browser cannot tell two keyboards apart, so one shared keyboard or two plugged in both work.
+- **Rebinding a key.** Click an action, then press its new key; Esc cancels. A key belongs to one action only: picking a key that is already in use swaps the two. Tab, Esc, Ctrl, Alt and Win cannot be bound. `M`, `H` and `T` can be changed too; Enter always also starts and plays the next game.
+- **Look key.** Each keyboard side holds its own Look key (Cross: Left Shift, Circle: Right Shift) with its move keys to look around. It can be Left/Right Shift or any ordinary key, never one the other side uses.
+- **Mouse buttons.** The mouse side chooses left, middle or right click for Place and for Take back (choosing one in use swaps them). Drag to move the board and wheel to zoom stay as they are. Keyboard sides have no mouse buttons, and clicks on the board do nothing while both sides are on the keyboard.
 
 ## Styles
 
 Four looks, switched with the **Style** button or `T` and remembered in this browser: **Enamel** (default: the score as red and cobalt enamel house plates), **Notebook** (pencil on graph paper), **Clean** (plain white board, status pill) and **Tea stools** (red and blue plastic stool tops on an aluminium table). Add `?style=clean` (or another id: `enamel`, `notebook`, `clean`, `stools`) to the address to open in a given style.
 
-**Restart** clears the board without a result. **New session** starts a fresh tally. **Scoreboard** lists every session (saved in this browser) with all-time totals.
+**Restart** clears the board without a result. **New session** starts a fresh tally. **Scoreboard** lists every session (saved in this browser) with all-time totals. Changing devices does not reset the tally, which is always kept by side.
 
 Terms: see [GLOSSARY.md](GLOSSARY.md).
 

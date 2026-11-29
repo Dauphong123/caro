@@ -133,6 +133,12 @@ components:
     rounded: "{rounded.sign}"
     padding: "16px 18px"
     width: "320px"
+  keys-panel:
+    backgroundColor: "{colors.plate-white}"
+    textColor: "{colors.iron}"
+    rounded: "{rounded.sign}"
+    padding: "16px 18px"
+    width: "420px"
   hint:
     backgroundColor: "{colors.iron}"
     textColor: "{colors.plate-white}"
@@ -213,7 +219,7 @@ Each alternate redefines the same custom properties on `[data-theme]` and keeps 
 
 ## Layout
 
-The canvas is fixed full-viewport; the board has no edges and every piece of chrome is `position: fixed` against a 14px gutter. Top-left: the two plates side by side with a 10px gap, and the turn tag beneath them. Top-right: one wrapping row of six buttons with 6px gaps, right-aligned. Bottom-left: the controls sign, 620px wide in a two-column grid. The scoreboard panel opens under the button row, top-right, 320px wide and scrolling within the viewport. The win plate is centred horizontally near the top (160px down), never over the board's middle. The opening page is a centred 660px sign over a board washed to 80%.
+The canvas is fixed full-viewport; the board has no edges and every piece of chrome is `position: fixed` against a 14px gutter. Top-left: the two plates side by side with a 10px gap, and the turn tag beneath them. Top-right: one wrapping row of seven buttons with 6px gaps, right-aligned. Bottom-left: the controls sign, 620px wide in a two-column grid. The scoreboard panel opens under the button row, top-right, 320px wide and scrolling within the viewport; the Keys panel takes the same spot at 420px (full width less the gutters on a phone), placed just under however many rows the buttons wrap into. Only one of the two is open at a time. The win plate is centred horizontally near the top (160px down), never over the board's middle. The opening page is a centred 660px sign over a board washed to 80%.
 
 Under 700px: the button row wraps to two lines, so the plates drop to 96px from the top and shrink to 136x88 with 50px numerals; the device labels on the plates hide; the controls sign spans the width in one column; the win plate moves to the bottom; the opening sign stacks the two side plates.
 
@@ -233,7 +239,7 @@ Depth is enamel, not glass. Every plate and sign is flat colour with an inset wh
 
 ## Shapes
 
-Gently rounded rectangles throughout, sized by role: keycaps and the turn tag at 4px, controls and the hint at 6px, signs and the panel at 10px, plates and the win plate at 12px, the opening sign at 14px. Borders are 2px iron on controls and the panel. On the canvas, pieces are round-capped strokes (Cross two straight bars, Circle one even ring at 10% of the cell), the last move is a 1.5px iron rounded square, and Cross's keyboard cursor is a 2px red rounded square that turns dashed and 35% opaque when it is not Cross's turn. The winning Five is struck through with a round-capped band of the winner's colour at 22% opacity.
+Gently rounded rectangles throughout, sized by role: keycaps and the turn tag at 4px, controls and the hint at 6px, signs and the panel at 10px, plates and the win plate at 12px, the opening sign at 14px. Borders are 2px iron on controls and the panel. On the canvas, pieces are round-capped strokes (Cross two straight bars, Circle one even ring at 10% of the cell), the last move is a 1.5px iron rounded square, and each keyboard side's cursor is a 2px rounded square in its colour that turns dashed and 35% opaque when it is not that side's turn. The winning Five is struck through with a round-capped band of the winner's colour at 22% opacity.
 
 ## Components
 
@@ -261,6 +267,9 @@ A plate in the winner's colour, white headline in the condensed face, a white ri
 
 ### Scoreboard Panel
 White panel with a 2px iron border, 10px radius. Totals row in bold tabular figures over a 2px iron rule; session rows split by rim-hairline dividers, times in weathered iron.
+
+### Keys Panel
+Same white panel as the scoreboard. Two columns, one per side, each headed "Cross plays with" / "Circle plays with" in the side's colour over a Keyboard / Mouse segmented choice (the chosen one reversed, as a pressed button). A keyboard side lists its ten actions as rows of name and keycap button; the waiting button reverses and reads "Press a key…". A mouse side shows Left / Middle / Right choices for Place and Take back and a weathered-iron note about drag and wheel. Shared keys sit below in two columns, then a status line in weathered iron and Reset to defaults. Row names stay iron; only the headings carry red or blue.
 
 ### Opening Sign
 The opening page is a large iron sign with an 8px iron band and 3px white rim; "Caro" in display, then the two side plates mounted on it as solid rimmed tiles, the rules line, the Style choices and Start.

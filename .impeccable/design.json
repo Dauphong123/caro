@@ -436,8 +436,8 @@
       "name": "Button Row",
       "kind": "nav",
       "refersTo": "button",
-      "description": "The top-right tool row: six buttons, 6px gaps, wraps and right-aligns.",
-      "html": "<div class=\"ds-tools\"><button class=\"ds-btn\">Restart</button><button class=\"ds-btn\">New session</button><button class=\"ds-btn\">Scoreboard</button><button class=\"ds-btn\">Sound on</button><button class=\"ds-btn\">Style: Enamel</button><button class=\"ds-btn ds-on\" aria-pressed=\"true\">Controls</button></div>",
+      "description": "The top-right tool row: seven buttons, 6px gaps, wraps and right-aligns.",
+      "html": "<div class=\"ds-tools\"><button class=\"ds-btn\">Restart</button><button class=\"ds-btn\">New session</button><button class=\"ds-btn\">Scoreboard</button><button class=\"ds-btn\">Keys</button><button class=\"ds-btn\">Sound on</button><button class=\"ds-btn\">Style: Enamel</button><button class=\"ds-btn ds-on\" aria-pressed=\"true\">Controls</button></div>",
       "css": ".ds-tools { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; } .ds-btn { font: 600 15px \"Bahnschrift\", \"Segoe UI\", system-ui, sans-serif; color: #1E2B2E; background: #FFFFFF; border: 2px solid #1E2B2E; border-radius: 6px; padding: 6px 13px; cursor: pointer; transition: background-color .12s, color .12s; } .ds-btn:hover { background: #E2E8E6; } .ds-btn:focus-visible { outline: 2px solid #1D47B8; outline-offset: 2px; } .ds-btn.ds-on { background: #1E2B2E; color: #FFFFFF; }"
     },
     {
@@ -479,6 +479,14 @@
       "description": "Top-right panel listing sessions with totals.",
       "html": "<aside class=\"ds-panel\"><h2>Scoreboard</h2><div class=\"ds-totals\"><span style=\"color:#D1262B\">Cross 7</span><span>3 sessions</span><span style=\"color:#1D47B8\">Circle 5</span></div><ol><li><span>4 : 2</span><time>today</time></li><li><span>3 : 3</span><time>yesterday</time></li></ol></aside>",
       "css": ".ds-panel { width: 320px; padding: 16px 18px; background: #fff; color: #1E2B2E; border: 2px solid #1E2B2E; border-radius: 10px; box-shadow: 0 8px 24px rgba(30,43,46,.12); font: 15px/1.45 \"Bahnschrift\", \"Segoe UI\", system-ui, sans-serif; } .ds-panel h2 { margin: 0 0 8px; font: 700 15px \"Bahnschrift\", \"Segoe UI\", system-ui, sans-serif; } .ds-totals { display: flex; justify-content: space-between; font-weight: 700; padding-bottom: 8px; border-bottom: 2px solid #1E2B2E; margin-bottom: 6px; font-variant-numeric: tabular-nums; } .ds-panel ol { list-style: none; margin: 0; padding: 0; } .ds-panel li { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #D5DCDB; font-variant-numeric: tabular-nums; } .ds-panel time { color: #56656A; }"
+    },
+    {
+      "name": "Keys Panel",
+      "kind": "card",
+      "refersTo": "keys-panel",
+      "description": "Top-right panel (same spot as the scoreboard, one open at a time): per side a Keyboard / Mouse choice and its key or mouse-button bindings, shared keys, a status line and Reset.",
+      "html": "<aside class=\"ds-panel ds-keys\"><h2>Keys</h2><h3 style=\"color:#D1262B\">Cross plays with</h3><div class=\"ds-seg\"><button class=\"ds-on\">Keyboard</button><button>Mouse</button></div><ul><li><span>Move up</span><button>W</button></li><li><span>Take back</span><button class=\"ds-on\">Press a key…</button></li><li><span>Look around (hold)</span><button>Left Shift</button></li></ul><p>Press the new key for Cross Take back. Esc cancels.</p></aside>",
+      "css": ".ds-keys { width: 420px; } .ds-keys h3 { margin: 10px 0 6px; font: 700 13px \"Bahnschrift\", \"Segoe UI\", system-ui, sans-serif; } .ds-keys button { font: 600 12px \"Bahnschrift\", \"Segoe UI\", system-ui, sans-serif; color: #1E2B2E; background: #fff; border: 2px solid #1E2B2E; border-radius: 6px; padding: 2px 8px; white-space: nowrap; } .ds-keys .ds-on { background: #1E2B2E; color: #fff; } .ds-seg { display: flex; gap: 4px; } .ds-seg button { flex: 1; } .ds-keys li { display: flex; justify-content: space-between; align-items: center; padding: 3px 0; font-size: 13px; border-bottom: 1px solid #D5DCDB; } .ds-keys li button { min-width: 72px; } .ds-keys p { font-size: 13px; color: #56656A; }"
     },
     {
       "name": "Hint",

@@ -1,22 +1,29 @@
 # Caro
 
-A local two-player game of caro (Vietnamese five-in-a-row) on an unlimited board, played on one computer: one player uses the keyboard, the other uses the mouse.
+A local two-player game of caro (Vietnamese five-in-a-row) on an unlimited board, played on one computer: each side plays with the keyboard or the mouse, and at most one side has the mouse.
 
 ## Players and pieces
 
 **Cross**:
-The red X piece, and the side that plays it. Always belongs to the Keyboard Player.
+The red X piece, and the side that plays it. Moves first in a new Session. Plays with the keyboard unless the Controls say otherwise.
 _Avoid_: X player, red
 
 **Circle**:
-The blue O piece, and the side that plays it. Always belongs to the Mouse Player.
+The blue O piece, and the side that plays it. Plays with the mouse unless the Controls say otherwise.
 _Avoid_: O player, blue, nought
 
 **Keyboard Player**:
-The person who controls Cross using only the keyboard.
+Whoever plays a side with the keyboard. Both sides can be Keyboard Players at once, each with its own keys.
 
 **Mouse Player**:
-The person who controls Circle using only the mouse.
+Whoever plays a side with the mouse. At most one side at a time.
+
+**Controls**:
+Which device each side plays with, and the keys and mouse buttons bound to every action, kept between visits. Changed in the Keys panel; a key or button belongs to one action only.
+_Avoid_: keybinds, settings, key map
+
+**Look key**:
+The key a Keyboard Player holds, with their move keys, to Look around. Each keyboard side has its own; never shared.
 
 ## Board and play
 
@@ -32,7 +39,7 @@ The visible window onto the Board. Only the side whose Turn it is may move it.
 _Avoid_: camera, viewport
 
 **Look around**:
-Moving the View without changing where Cross aims on screen, to see another part of the Board. Like any move of the View, only on your own Turn.
+Moving the View without changing where a Keyboard Player aims on screen, to see another part of the Board: hold your Look key and press your move keys. Like any move of the View, only on your own Turn.
 _Avoid_: scroll, pan (for the keyboard)
 
 **Five**:
