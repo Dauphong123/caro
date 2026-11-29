@@ -314,13 +314,33 @@
       "id": "F005",
       "name": "frontend/backend split",
       "description": "Split the game into a frontend that draws the page and a backend server that stores the moves, preparing for online play.",
-      "status": "in_progress",
+      "status": "done",
       "created": "2026-11-29",
-      "completed": null,
+      "completed": "2026-11-29",
       "branch": "feature/F005-frontend-backend",
-      "commit": null,
-      "files": [],
-      "tests": [],
+      "commit": "c668107",
+      "files": [
+        "server/server.js",
+        "server/store.js",
+        "src/net.js",
+        "src/game.js",
+        "src/ui.js",
+        "index.html",
+        "package.json",
+        "package-lock.json",
+        ".gitignore",
+        "README.md",
+        "GLOSSARY.md",
+        "PRODUCT.md"
+      ],
+      "tests": [
+        "test/game.test.js",
+        "test/store.test.js",
+        "test/server.test.js",
+        "test/net.test.js",
+        "test/page.test.js",
+        "headless Chrome check (17 cases)"
+      ],
       "steps": [
         {
           "n": 1,
@@ -329,7 +349,7 @@
           "tests": [
             "test/game.test.js (toJSON, from)"
           ],
-          "commit": null,
+          "commit": "bb26734",
           "date": "2026-11-29"
         },
         {
@@ -339,7 +359,7 @@
           "tests": [
             "test/store.test.js"
           ],
-          "commit": null,
+          "commit": "a8c4706",
           "date": "2026-11-29"
         },
         {
@@ -349,7 +369,7 @@
           "tests": [
             "test/server.test.js"
           ],
-          "commit": null,
+          "commit": "a393e7d",
           "date": "2026-11-29"
         },
         {
@@ -361,7 +381,7 @@
             "test/page.test.js (net.js, ui sends to Server)",
             "headless Chrome check (17 cases): keyboard and mouse place, second tab live, take back, taken square, win + banner + Scoreboard, reload resumes, disconnect hint, input ignored, reconnect, next game"
           ],
-          "commit": null,
+          "commit": "46bd10a",
           "date": "2026-11-29"
         },
         {
@@ -371,11 +391,11 @@
           "tests": [
             "test/page.test.js (README, GLOSSARY, PRODUCT)"
           ],
-          "commit": null,
+          "commit": "c668107",
           "date": "2026-11-29"
         }
       ],
-      "notes": "Agreed 2026-11-29: (0) pre-existing chained take-back/aim-while-waiting committed separately on F004 (09f2998); F005 branches from F004. (1) Node built-in http server, npm start, port 3000 (PORT env). (2) Server authoritative: runs shared src/board, rules, game; page sends intents and draws server state. (3) WebSocket via the ws package (first dependency). WebSocket is not by itself more secure; TLS (wss) comes from a host/proxy later; page uses wss when served over https. Page opens ws://<host>/ws; sends JSON {type:place,side,x,y}|takeBack|restart|nextGame|resetScore; server broadcasts full state to all pages after each change; refusals {type:error,reason} only to sender. Lost connection: hint Disconnected, reconnecting..., retry every 2 s, input ignored. (4) Storage: data/games/<id>.json per game (moves, firstMover, score, winner), written after every action; gitignored; game rebuilt by replaying moves. (5) Server owns the game (moves, Turn, winner, take-back, tally); Scoreboard history, Controls, Style, sound, view stay in browser localStorage. (6) No file:// mode; served by the server. (7) Server keeps one current game id in data/current.json; any page joins it; no id in URL; Restart/Next game/Reset score act on it. (8) Piece drawn only after server confirms. (9) Done = store unit tests, WebSocket tests against a real local server, existing tests green, headless Chrome: win, take back, reload resumes, second tab sees moves live."
+      "notes": "Agreed 2026-11-29: (0) pre-existing chained take-back/aim-while-waiting committed separately on F004 (09f2998); F005 branches from F004. (1) Node built-in http server, npm start, port 3000 (PORT env). (2) Server authoritative: runs shared src/board, rules, game; page sends intents and draws server state. (3) WebSocket via the ws package (first dependency). WebSocket is not by itself more secure; TLS (wss) comes from a host/proxy later; page uses wss when served over https. Page opens ws://<host>/ws; sends JSON {type:place,side,x,y}|takeBack|restart|nextGame|resetScore; server broadcasts full state to all pages after each change; refusals {type:error,reason} only to sender. Lost connection: hint Disconnected, reconnecting..., retry every 2 s, input ignored. (4) Storage: data/games/<id>.json per game (moves, firstMover, score, winner), written after every action; gitignored; game rebuilt by replaying moves. (5) Server owns the game (moves, Turn, winner, take-back, tally); Scoreboard history, Controls, Style, sound, view stay in browser localStorage. (6) No file:// mode; served by the server. (7) Server keeps one current game id in data/current.json; any page joins it; no id in URL; Restart/Next game/Reset score act on it. (8) Piece drawn only after server confirms. (9) Done = store unit tests, WebSocket tests against a real local server, existing tests green, headless Chrome: win, take back, reload resumes, second tab sees moves live. Done 2026-11-29: ws 8 added (first dependency). Server also refuses WebSocket upgrades from other origins and any path but /ws; static files limited to / and /src/<name>.js; messages capped at 4 KB. Known limit: each browser records wins in its own Scoreboard, so two tabs both record a win. Reloading still shows the opening page first. Chrome check ran from a scratch CDP script, not kept in the repo."
     }
   ]
 }
