@@ -171,6 +171,47 @@
         }
       ],
       "notes": "Direction rolled with impeccable concept-seed (seed:97b70cc34fd5db53); user chose to ship all four directions as Styles. Review fixes in 5875479. Open: phone layout with controls card open not captured; Notebook hint contrast ~3.8:1."
+    },
+    {
+      "id": "F003",
+      "name": "visible take-back buttons and WASD-cluster keys",
+      "description": "Show a Take-back button for each side, lit only when that side may take back, and move all Cross keyboard controls into the cluster around WASD, dropping the arrow keys.",
+      "status": "in_progress",
+      "created": "2026-11-29",
+      "completed": null,
+      "branch": "feature/F003-takeback-wasd",
+      "commit": null,
+      "files": [],
+      "tests": [],
+      "steps": [
+        {
+          "n": 1,
+          "title": "Key map and Shift look-around",
+          "status": "done",
+          "tests": [
+            "test/keys.test.js",
+            "test/view.test.js (slide)",
+            "headless Chrome key check"
+          ],
+          "commit": null,
+          "date": "2026-11-29"
+        },
+        {
+          "n": 2,
+          "title": "Take back buttons",
+          "status": "todo",
+          "tests": [],
+          "commit": null
+        },
+        {
+          "n": 3,
+          "title": "Copy and docs",
+          "status": "todo",
+          "tests": [],
+          "commit": null
+        }
+      ],
+      "notes": "Agreed 2026-11-29: (1) a Take back button under each side's score plate, in its colour; (2) always visible, disabled unless game.canTakeBack(side); (3) both clickable, each shows its key: Z for Cross, right-click for Circle; (4) Cross keys: WASD move, Space place, Z take back, E/Q zoom in/out, C centre; arrow keys removed; (5) Backspace, +/- and Enter no longer act for Cross; Enter stays for Play next game and the opening page; (6) M/H/T unchanged; (7) branch from feature/F002-styles (not merged to master); (8) key map in src/keys.js with unit tests, page tests, screenshots of all four Styles; (9) hold Shift: WASD slide the View; (10) the aiming square rides along, keeping its screen spot; (11) 3 squares per press, key repeat while held; (12) only on Cross's Turn, else the wrong-turn hint; (13) listed in Controls panel, README, and one opening-page line 'Hold Shift to look around'. Keys matched by physical position (e.code) so they stay in the WASD cluster on any layout."
     }
   ]
 }

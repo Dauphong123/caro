@@ -78,3 +78,20 @@ test('view: visible range covers the whole screen', () => {
   assert.ok(r.x0 <= v.screenToCell(0, 0).x && r.x1 >= v.screenToCell(799, 0).x);
   assert.ok(r.y0 <= v.screenToCell(0, 0).y && r.y1 >= v.screenToCell(0, 599).y);
 });
+
+test('view: sliding moves the window by whole squares, keeping a riding cell on the same screen spot', () => {
+  const v = view();
+  const before = v.cellToScreen(2, -1);
+  v.slide(3, 0);
+  assert.deepStrictEqual(v.cellToScreen(5, -1), before);
+  v.slide(0, -3);
+  assert.deepStrictEqual(v.cellToScreen(5, -4), before);
+});
+
+test('view: sliding scales with zoom', () => {
+  const v = view();
+  v.zoomAt(2, 400, 300);
+  const before = v.cellToScreen(0, 0);
+  v.slide(-3, 3);
+  assert.deepStrictEqual(v.cellToScreen(-3, 3), before);
+});

@@ -331,13 +331,6 @@
 
   // ---------- keyboard: Cross ----------
 
-  const MOVES = {
-    ArrowLeft: [-1, 0], a: [-1, 0], A: [-1, 0],
-    ArrowRight: [1, 0], d: [1, 0], D: [1, 0],
-    ArrowUp: [0, -1], w: [0, -1], W: [0, -1],
-    ArrowDown: [0, 1], s: [0, 1], S: [0, 1],
-  };
-
   window.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const k = e.key;
@@ -365,43 +358,47 @@
       return;
     }
 
-    if (k === 'Backspace') {
-      e.preventDefault();
-      if (game.takeBack('cross')) {
-        sound.takeBack();
-        afterTurnChange();
-      } else if (game.turn === 'cross') hint('You can take back only your own last move, before Circle replies.');
-      else hint('Circle has already replied, so that move stays.');
-      return;
-    }
-
-    const isGameKey = k in MOVES || k === ' ' || k === 'Enter' || k === '+' || k === '=' || k === '-' || k === '_' || k === 'c' || k === 'C';
-    if (!isGameKey) return;
+    const a = C.crossAction(e.code, e.shiftKey);
+    if (!a) return;
     e.preventDefault();
+    if (a.act === 'takeBack') return takeBack('cross');
     if (game.turn !== 'cross') return wrongTurn();
 
-    if (k in MOVES) {
-      cursor.x += MOVES[k][0];
-      cursor.y += MOVES[k][1];
+    if (a.act === 'move') {
+      cursor.x += a.dx;
+      cursor.y += a.dy;
       view.follow(cursor.x, cursor.y, FOLLOW_MARGIN);
-      redraw();
-    } else if (k === ' ' || k === 'Enter') {
-      if (game.place('cross', cursor.x, cursor.y)) placed('cross', cursor.x, cursor.y);
-      else hint('That square is taken.');
-    } else if (k === '+' || k === '=') {
+    } else if (a.act === 'look') {
+      // the aiming square rides along, keeping its spot on the screen
+      view.slide(a.dx, a.dy);
+      cursor.x += a.dx;
+      cursor.y += a.dy;
+    } else if (a.act === 'place') {
+      if (game.place('cross', cursor.x, cursor.y)) return placed('cross', cursor.x, cursor.y);
+      return hint('That square is taken.');
+    } else if (a.act === 'zoomIn') {
       view.zoomAt(1.2, view.width / 2, view.height / 2);
       view.follow(cursor.x, cursor.y, FOLLOW_MARGIN);
-      redraw();
-    } else if (k === '-' || k === '_') {
+    } else if (a.act === 'zoomOut') {
       view.zoomAt(1 / 1.2, view.width / 2, view.height / 2);
-      redraw();
     } else {
       const target = game.lastMove || cursor;
       view.centreOn(target.x, target.y);
       view.follow(cursor.x, cursor.y, FOLLOW_MARGIN);
-      redraw();
     }
+    redraw();
   });
+
+  // Take back `side`'s last move, or explain why it cannot be taken back.
+  function takeBack(side) {
+    if (game.winner) return;
+    const rival = side === 'cross' ? 'Circle' : 'Cross';
+    if (game.takeBack(side)) {
+      sound.takeBack();
+      afterTurnChange();
+    } else if (game.turn === side) hint('You can take back only your own last move, before ' + rival + ' replies.');
+    else hint(rival + ' has already replied, so that move stays.');
+  }
 
   // ---------- mouse: Circle ----------
 
@@ -441,12 +438,7 @@
 
   canvas.addEventListener('contextmenu', (e) => {
     e.preventDefault();
-    if (game.winner) return;
-    if (game.takeBack('circle')) {
-      sound.takeBack();
-      afterTurnChange();
-    } else if (game.turn === 'circle') hint('You can take back only your own last move, before Cross replies.');
-    else hint('Cross has already replied, so that move stays.');
+    takeBack('circle');
   });
 
   let wheelHinted = 0;
