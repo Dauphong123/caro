@@ -4,13 +4,29 @@
       "id": "F001",
       "name": "playable caro game",
       "description": "Local two-player caro on an unlimited board: keyboard Cross (red) vs mouse Circle (blue), take-back, restart, sounds, and a Scoreboard kept across Sessions.",
-      "status": "in_progress",
+      "status": "done",
       "created": "2026-11-29",
-      "completed": null,
+      "completed": "2026-11-29",
       "branch": "feature/F001-playable-caro",
-      "commit": null,
-      "files": [],
-      "tests": [],
+      "commit": "d5edaad",
+      "files": [
+        "index.html",
+        "src/board.js",
+        "src/rules.js",
+        "src/game.js",
+        "src/scoreboard.js",
+        "src/view.js",
+        "src/sound.js",
+        "src/ui.js"
+      ],
+      "tests": [
+        "test/smoke.test.js",
+        "test/board.test.js",
+        "test/rules.test.js",
+        "test/game.test.js",
+        "test/scoreboard.test.js",
+        "test/view.test.js"
+      ],
       "steps": [
         {
           "n": 1,
@@ -80,7 +96,7 @@
             "manual browser playthrough",
             "test/scoreboard.test.js (endSession)"
           ],
-          "commit": null,
+          "commit": "d5edaad",
           "date": "2026-11-29"
         }
       ],
