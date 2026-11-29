@@ -20,7 +20,7 @@ The game opens on a short opening page: who plays with what, the rule, and a Sty
 | Take back | Z | Right-click |
 | View | Hold Shift + WASD to look around (3 squares a press, the aim rides along), `Q` / `E` zoom out/in, `C` centre on last move (the view also follows the cursor) | Drag to move, wheel to zoom |
 
-All of Cross's keys sit around WASD (matched by key position, so any keyboard layout works); the arrow keys are not used. Each side also has a **Take back button** under its score: it lights up only while that side may take back, and either player can click it.
+All of Cross's keys sit around WASD and are matched by the letter on the key (Z is Z on QWERTZ too); the arrow keys are not used. Each side also has a **Take back button** under its score: it lights up only while that side may take back, and either player can click it.
 
 Either player: `M` sound on/off, `H` show/hide controls, `T` next style, Enter or "Play next game" after a win.
 

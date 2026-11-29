@@ -360,7 +360,7 @@
       return;
     }
 
-    const a = C.crossAction(e.code, e.shiftKey);
+    const a = C.crossAction(e.key, e.shiftKey);
     if (!a) return;
     e.preventDefault();
     if (a.act === 'takeBack') return takeBack('cross');
