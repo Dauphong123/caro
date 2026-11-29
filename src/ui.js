@@ -1,4 +1,4 @@
-// Page wiring: drawing, keyboard (Cross) and mouse (Circle) input, banner, Scoreboard panel.
+// Page wiring: drawing, keyboard and mouse input (whichever side plays with each), banner, Scoreboard panel.
 (function () {
   const C = window.Caro;
   const $ = (id) => document.getElementById(id);
@@ -54,6 +54,9 @@
   const FOLLOW_MARGIN = 120;
   const DRAW_MS = 180;
 
+  const controls = C.createControls(storage);
+  const SIDES = ['cross', 'circle'];
+  const NAME = { cross: 'Cross', circle: 'Circle' };
   const sound = C.createSound(storage);
   const scoreboard = C.createScoreboard(storage);
   const game = C.createGame({
@@ -69,7 +72,8 @@
   const canvas = $('board');
   const ctx = canvas.getContext('2d');
   const view = C.createView({ width: innerWidth, height: innerHeight, cell: 40 });
-  const cursor = { x: 0, y: 0 };
+  // each keyboard side's aiming square
+  const cursors = { cross: { x: 0, y: 0 }, circle: { x: 0, y: 0 } };
   let ink = null; // the piece currently being drawn: {x, y, start}
 
   // ---------- drawing ----------
@@ -205,17 +209,20 @@
       ctx.restore();
     }
 
-    // keyboard cursor (always shown so Cross can aim; faint when it is not Cross's Turn)
-    const cp = view.cellToScreen(cursor.x, cursor.y);
-    const active = game.turn === 'cross' && !game.winner;
-    ctx.save();
-    ctx.globalAlpha = active ? 1 : 0.35;
-    ctx.strokeStyle = INK.cross;
-    ctx.lineWidth = 2;
-    ctx.setLineDash(active ? [] : [5, 4]);
-    roundRect(cp.x + 3, cp.y + 3, view.cell - 5, view.cell - 5, Math.min(6, view.cell * 0.15));
-    ctx.stroke();
-    ctx.restore();
+    // each keyboard side's aiming square, in its colour (always shown so it can aim; faint off its Turn)
+    for (const side of SIDES) {
+      if (controls.device(side) !== 'keyboard') continue;
+      const cp = view.cellToScreen(cursors[side].x, cursors[side].y);
+      const active = game.turn === side && !game.winner;
+      ctx.save();
+      ctx.globalAlpha = active ? 1 : 0.35;
+      ctx.strokeStyle = INK[side];
+      ctx.lineWidth = 2;
+      ctx.setLineDash(active ? [] : [5, 4]);
+      roundRect(cp.x + 3, cp.y + 3, view.cell - 5, view.cell - 5, Math.min(6, view.cell * 0.15));
+      ctx.stroke();
+      ctx.restore();
+    }
 
     if (animating) requestAnimationFrame(draw);
   }
@@ -273,8 +280,7 @@
     hintTimer = setTimeout(() => el.classList.remove('show'), 1600);
     sound.nope();
   }
-  const wrongTurn = () =>
-    hint(game.turn === 'cross' ? "It's Cross's turn. Cross plays with the keyboard." : "It's Circle's turn. Circle plays with the mouse.");
+  const wrongTurn = () => hint("It's " + NAME[game.turn] + "'s turn. " + NAME[game.turn] + ' plays with the ' + controls.device(game.turn) + '.');
 
   function showBanner() {
     if (!game.winner) return;
@@ -319,7 +325,8 @@
   }
 
   function afterTurnChange() {
-    if (game.turn === 'cross') view.follow(cursor.x, cursor.y, FOLLOW_MARGIN);
+    const c = cursors[game.turn];
+    if (controls.device(game.turn) === 'keyboard') view.follow(c.x, c.y, FOLLOW_MARGIN);
     renderStatus();
     redraw();
   }
@@ -331,41 +338,58 @@
     if (ink) requestAnimationFrame(draw);
   }
 
-  // ---------- keyboard: Cross ----------
+  // ---------- keyboard: every side that plays with it ----------
+
+  const held = new Set(); // tokens of the keys held down, for each side's Look key
+  window.addEventListener('keyup', (e) => held.delete(controls.token(e)));
+  window.addEventListener('blur', () => held.clear());
+  const isLookKey = (t) => SIDES.some((s) => controls.device(s) === 'keyboard' && controls.binding(s + '.look') === t);
 
   window.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const k = e.key;
+    const t = controls.token(e);
+    if (t) held.add(t);
+    if (t && isLookKey(t)) e.preventDefault();
+    const a = controls.lookup(e, held);
 
-    // the opening page takes only Enter/Space (start) and T (style); Tab still moves between its buttons
+    // the opening page takes only Enter or a Place key (start) and the Style key; Tab still moves between its buttons
     if (!$('opening').hidden) {
-      if (k === 't' || k === 'T') applyTheme(theme.next());
-      else if ((k === 'Enter' || k === ' ') && !(document.activeElement instanceof HTMLButtonElement)) {
+      if (a && a.global === 'style') applyTheme(theme.next());
+      else if ((k === 'Enter' || (a && a.act === 'place')) && !(document.activeElement instanceof HTMLButtonElement)) {
         e.preventDefault();
         closeOpening();
       }
       return;
     }
 
-    // keys that work whatever the Turn
-    if (k === 'm' || k === 'M') return toggleMute();
-    if (k === 'h' || k === 'H') return toggleHelp();
-    if (k === 't' || k === 'T') return applyTheme(theme.next());
+    if (game.winner && k === 'Enter') {
+      e.preventDefault();
+      return nextGame();
+    }
+    // shared keys work whatever the Turn
+    if (a && a.global) {
+      e.preventDefault();
+      if (a.global === 'mute') return toggleMute();
+      if (a.global === 'help') return toggleHelp();
+      return applyTheme(theme.next());
+    }
 
     if (game.winner) {
-      if (k === ' ' || k === 'Enter') {
+      if (a && a.act === 'place') {
         e.preventDefault();
         nextGame();
       }
       return;
     }
 
-    const a = C.crossAction(e.key, e.shiftKey);
     if (!a) return;
     e.preventDefault();
-    if (a.act === 'takeBack') return takeBack('cross');
-    if (game.turn !== 'cross') return wrongTurn();
+    const side = a.side;
+    if (a.act === 'takeBack') return takeBack(side);
+    if (game.turn !== side) return wrongTurn();
 
+    const cursor = cursors[side];
     if (a.act === 'move') {
       cursor.x += a.dx;
       cursor.y += a.dy;
@@ -376,7 +400,7 @@
       cursor.x += a.dx;
       cursor.y += a.dy;
     } else if (a.act === 'place') {
-      if (game.place('cross', cursor.x, cursor.y)) return placed('cross', cursor.x, cursor.y);
+      if (game.place(side, cursor.x, cursor.y)) return placed(side, cursor.x, cursor.y);
       return hint('That square is taken.');
     } else if (a.act === 'zoomIn') {
       view.zoomAt(1.2, view.width / 2, view.height / 2);
@@ -402,18 +426,23 @@
     else hint(rival + ' has already replied, so that move stays.');
   }
 
-  // ---------- mouse: Circle ----------
+  // ---------- mouse: the side that plays with it ----------
 
-  let press = null; // {x, y, dragging}
+  let press = null; // {x, y, button, dragging}
   canvas.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0) return;
-    press = { x: e.clientX, y: e.clientY, lastX: e.clientX, lastY: e.clientY, dragging: false };
+    if (e.button > 2) return;
+    if (e.button === 1) e.preventDefault(); // no autoscroll on middle-click
+    press = { x: e.clientX, y: e.clientY, lastX: e.clientX, lastY: e.clientY, button: e.button, dragging: false };
     canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('mousedown', (e) => {
+    if (e.button === 1) e.preventDefault();
   });
   canvas.addEventListener('pointermove', (e) => {
     if (!press) return;
     if (!press.dragging && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 5) press.dragging = true;
-    if (press.dragging && game.turn === 'circle' && !game.winner) {
+    const side = controls.mouseSide();
+    if (press.dragging && side && game.turn === side && !game.winner) {
       view.panBy(e.clientX - press.lastX, e.clientY - press.lastY);
       canvas.classList.add('grabbing');
       redraw();
@@ -423,32 +452,34 @@
   });
   canvas.addEventListener('pointerup', (e) => {
     if (!press) return;
-    const wasDrag = press.dragging;
+    const { dragging: wasDrag, button } = press;
     press = null;
     canvas.classList.remove('grabbing');
-    if (game.winner) return;
-    if (game.turn !== 'circle') return wrongTurn();
+    const side = controls.mouseSide();
+    if (!side || game.winner) return;
+    const a = controls.mouseAction(button);
+    if (a && a.act === 'takeBack' && !wasDrag) return takeBack(side);
+    if (!a && !wasDrag) return;
+    if (game.turn !== side) return wrongTurn();
     if (wasDrag) return;
     const c = view.screenToCell(e.clientX, e.clientY);
-    if (game.place('circle', c.x, c.y)) placed('circle', c.x, c.y);
+    if (game.place(side, c.x, c.y)) placed(side, c.x, c.y);
     else hint('That square is taken.');
   });
   canvas.addEventListener('pointercancel', () => {
     press = null;
     canvas.classList.remove('grabbing');
   });
-
-  canvas.addEventListener('contextmenu', (e) => {
-    e.preventDefault();
-    takeBack('circle');
-  });
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
   let wheelHinted = 0;
   canvas.addEventListener(
     'wheel',
     (e) => {
       e.preventDefault();
-      if (game.turn !== 'circle' || game.winner) {
+      const side = controls.mouseSide();
+      if (!side) return;
+      if (game.turn !== side || game.winner) {
         if (!game.winner && performance.now() - wheelHinted > 2000) {
           wheelHinted = performance.now();
           wrongTurn();
@@ -552,5 +583,6 @@
   renderScoreboard();
 
   // exposed for debugging in the console
-  window.caro = { game, view, scoreboard, cursor };
+  controls.onChange(afterTurnChange);
+  window.caro = { game, view, scoreboard, cursors, controls };
 })();

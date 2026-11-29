@@ -34,7 +34,7 @@ Terms: see [GLOSSARY.md](GLOSSARY.md).
 
 ## Code
 
-Plain scripts, no build: `src/board.js` (sparse grid), `src/rules.js` (Five rule), `src/game.js` (turns, take-back, tally), `src/scoreboard.js` (sessions in localStorage), `src/view.js` (pan/zoom/slide), `src/keys.js` (Cross's key map), `src/sound.js` (Web Audio tones), `src/theme.js` (Styles, saved choice), `src/ui.js` (canvas + input). The logic files load in both the browser and Node.
+Plain scripts, no build: `src/board.js` (sparse grid), `src/rules.js` (Five rule), `src/game.js` (turns, take-back, tally), `src/scoreboard.js` (sessions in localStorage), `src/view.js` (pan/zoom/slide), `src/controls.js` (devices, key and mouse bindings, saved), `src/sound.js` (Web Audio tones), `src/theme.js` (Styles, saved choice), `src/ui.js` (canvas + input). The logic files load in both the browser and Node.
 
 ## Tests
 

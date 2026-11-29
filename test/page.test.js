@@ -43,10 +43,11 @@ test('page has a Style button that names the current Style', () => {
   assert.match(html, /<button id="styleBtn"[^>]*>Style: Enamel<\/button>/);
 });
 
-test('ui switches Style with the Style button and the T key', () => {
+test('ui switches Style with the Style button and the bound Style key (T by default)', () => {
   const ui = fs.readFileSync(path.join(__dirname, '..', 'src', 'ui.js'), 'utf8');
   assert.match(ui, /createTheme\(/);
-  assert.match(ui, /k === 't' \|\| k === 'T'/);
+  assert.match(ui, /a\.global === 'style'/);
+  assert.doesNotMatch(ui, /k === 't'/, 'no hard-coded T: the key comes from the Controls');
   assert.match(ui, /onClick\('styleBtn'/);
   assert.match(ui, /dataset\.theme/);
 });

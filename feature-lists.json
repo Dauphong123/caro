@@ -260,9 +260,13 @@
         {
           "n": 2,
           "title": "Input wiring",
-          "status": "todo",
-          "tests": [],
-          "commit": null
+          "status": "done",
+          "tests": [
+            "test/page.test.js (Style key)",
+            "headless Chrome input check: K+M, K+K, M+K, rebound mouse, rebound global key, opening page"
+          ],
+          "commit": null,
+          "date": "2026-11-29"
         },
         {
           "n": 3,
