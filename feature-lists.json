@@ -29,22 +29,23 @@
           "tests": [
             "test/board.test.js"
           ],
-          "commit": null,
+          "commit": "aacda3f",
           "date": "2026-11-29"
         },
         {
           "n": 3,
           "title": "Five rule",
-          "status": "in_progress",
+          "status": "done",
           "tests": [
             "test/rules.test.js"
           ],
-          "commit": null
+          "commit": null,
+          "date": "2026-11-29"
         },
         {
           "n": 4,
           "title": "Game",
-          "status": "todo",
+          "status": "in_progress",
           "tests": [
             "test/game.test.js"
           ],
