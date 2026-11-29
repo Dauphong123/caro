@@ -48,13 +48,40 @@ test('game: take-back refused for the side on turn', () => {
   assert.strictEqual(g.board.get(0, 0), 'cross');
 });
 
-test('game: take-back is only one step', () => {
+test('game: take-back chains back through the moves, alternating sides', () => {
+  const g = createGame();
+  play(g, [[0, 0], [1, 1], [2, 2]]);
+  assert.strictEqual(g.takeBack('circle'), false); // cross moved last
+  assert.strictEqual(g.takeBack('cross'), true);
+  assert.strictEqual(g.board.get(2, 2), null);
+  assert.strictEqual(g.turn, 'cross');
+  assert.strictEqual(g.takeBack('cross'), false); // circle's move is the last one now
+  assert.strictEqual(g.takeBack('circle'), true);
+  assert.strictEqual(g.board.get(1, 1), null);
+  assert.strictEqual(g.turn, 'circle');
+  assert.strictEqual(g.takeBack('cross'), true);
+  assert.strictEqual(g.board.size, 0);
+  assert.strictEqual(g.turn, 'cross');
+  assert.strictEqual(g.lastMove, null);
+  assert.strictEqual(g.takeBack('circle'), false);
+  assert.strictEqual(g.takeBack('cross'), false);
+});
+
+test('game: after a take-back the previous move is the last move', () => {
+  const g = createGame();
+  play(g, [[0, 0], [1, 1], [2, 2]]);
+  g.takeBack('cross');
+  assert.deepStrictEqual(g.lastMove, { x: 1, y: 1, side: 'circle' });
+});
+
+test('game: restart forgets the move history', () => {
   const g = createGame();
   play(g, [[0, 0], [1, 1]]);
-  assert.strictEqual(g.takeBack('cross'), false);
-  assert.strictEqual(g.takeBack('circle'), true);
-  assert.strictEqual(g.takeBack('cross'), false);
-  assert.strictEqual(g.board.get(0, 0), 'cross');
+  g.restart();
+  play(g, [[5, 5]]);
+  assert.strictEqual(g.takeBack('cross'), true);
+  assert.strictEqual(g.takeBack('circle'), false);
+  assert.strictEqual(g.board.get(1, 1), null);
 });
 
 test('game: take-back on an empty board is refused', () => {
@@ -114,4 +141,73 @@ test('game: resetScore zeroes the tally', () => {
   play(g, CROSS_WINS);
   g.resetScore();
   assert.deepStrictEqual(g.score, { cross: 0, circle: 0 });
+});
+
+// --- F005: saving and rebuilding a game ---
+
+test('game: toJSON gives the moves, first mover and score', () => {
+  const g = createGame();
+  play(g, [[0, 0], [1, 1]]);
+  assert.deepStrictEqual(g.toJSON(), {
+    firstMover: 'cross',
+    score: { cross: 0, circle: 0 },
+    moves: [{ x: 0, y: 0, side: 'cross' }, { x: 1, y: 1, side: 'circle' }],
+  });
+});
+
+test('game: toJSON is a copy, not live state', () => {
+  const g = createGame();
+  const snap = g.toJSON();
+  play(g, [[0, 0]]);
+  assert.strictEqual(snap.moves.length, 0);
+});
+
+test('game: createGame({ from }) rebuilds board, turn and last move', () => {
+  const g = createGame();
+  play(g, [[0, 0], [1, 1], [2, 2]]);
+  const r = createGame({ from: JSON.parse(JSON.stringify(g.toJSON())) });
+  assert.strictEqual(r.board.size, 3);
+  assert.strictEqual(r.board.get(1, 1), 'circle');
+  assert.strictEqual(r.turn, 'circle');
+  assert.deepStrictEqual(r.lastMove, { x: 2, y: 2, side: 'cross' });
+  assert.deepStrictEqual(r.toJSON(), g.toJSON());
+});
+
+test('game: a rebuilt won game keeps winner, win line and score without counting twice', () => {
+  let wins = 0;
+  const g = createGame();
+  play(g, CROSS_WINS);
+  const r = createGame({ from: g.toJSON(), onWin: () => wins++ });
+  assert.strictEqual(r.winner, 'cross');
+  assert.strictEqual(r.winCells.length, 5);
+  assert.deepStrictEqual(r.score, { cross: 1, circle: 0 });
+  assert.strictEqual(wins, 0);
+});
+
+test('game: a rebuilt game keeps the first mover', () => {
+  const g = createGame();
+  play(g, CROSS_WINS);
+  g.nextGame();
+  play(g, [[9, 9]]);
+  const r = createGame({ from: g.toJSON() });
+  assert.strictEqual(r.firstMover, 'circle');
+  assert.strictEqual(r.turn, 'cross');
+  assert.strictEqual(r.board.get(9, 9), 'circle');
+});
+
+test('game: take-back still chains after a rebuild', () => {
+  const g = createGame();
+  play(g, [[0, 0], [1, 1]]);
+  const r = createGame({ from: g.toJSON() });
+  assert.strictEqual(r.takeBack('circle'), true);
+  assert.strictEqual(r.takeBack('cross'), true);
+  assert.strictEqual(r.board.size, 0);
+});
+
+test('game: a saved game with an illegal move is rejected', () => {
+  const bad = { firstMover: 'cross', score: { cross: 0, circle: 0 }, moves: [{ x: 0, y: 0, side: 'circle' }] };
+  assert.throws(() => createGame({ from: bad }), /invalid saved game/);
+  const twice = { firstMover: 'cross', score: { cross: 0, circle: 0 }, moves: [{ x: 0, y: 0, side: 'cross' }, { x: 0, y: 0, side: 'circle' }] };
+  assert.throws(() => createGame({ from: twice }), /invalid saved game/);
+  assert.throws(() => createGame({ from: { firstMover: 'bogus', score: {}, moves: [] } }), /invalid saved game/);
 });

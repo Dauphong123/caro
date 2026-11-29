@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-11-29T15:30:07.390Z",
+        "reason": "finish reviewer: Enamel side plates on the iron sign and Tea stools seats are world objects; Clean/Notebook inner panels flattened"
+      },
+      {
+        "rule": "repeating-stripes-gradient",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-11-29T15:30:07.496Z",
+        "reason": "finish reviewer: ribbed stool tops are the Tea stools world's material, not decoration"
+      }
+    ]
+  }
+}

@@ -29,6 +29,11 @@
         v.ox += dx;
         v.oy += dy;
       },
+      // Move the window (dx, dy) whole squares across the Board.
+      slide(dx, dy) {
+        v.ox -= dx * v.cell;
+        v.oy -= dy * v.cell;
+      },
       zoomAt(factor, sx, sy) {
         const next = clamp(v.cell * factor, MIN_CELL, MAX_CELL);
         const wx = (sx - v.ox) / v.cell;

@@ -101,6 +101,301 @@
         }
       ],
       "notes": "No git remote: commits stay local, pushes skipped. Git needs safe.directory for D:/app/caro (filesystem does not record ownership)."
+    },
+    {
+      "id": "F002",
+      "name": "visual redesign with switchable styles",
+      "description": "Redesign the caro page (impeccable + frontend-design) as four switchable Styles: Enamel House Plates (default), Notebook, Clean and Sidewalk Tea Stools, chosen by a Style button or T and remembered in this browser; rules, controls and copy unchanged.",
+      "status": "done",
+      "created": "2026-11-29",
+      "completed": "2026-11-29",
+      "branch": "feature/F002-styles",
+      "commit": "5875479",
+      "files": [
+        "index.html",
+        "src/theme.js",
+        "src/ui.js",
+        "README.md",
+        "GLOSSARY.md",
+        "PRODUCT.md",
+        "DESIGN.md",
+        ".impeccable/design.json",
+        ".impeccable/config.json"
+      ],
+      "tests": [
+        "test/theme.test.js",
+        "test/page.test.js"
+      ],
+      "steps": [
+        {
+          "n": 1,
+          "title": "Style module",
+          "status": "done",
+          "tests": [
+            "test/theme.test.js"
+          ],
+          "commit": "41255f8",
+          "date": "2026-11-29"
+        },
+        {
+          "n": 2,
+          "title": "Style token sets and restyled page",
+          "status": "done",
+          "tests": [
+            "test/page.test.js"
+          ],
+          "commit": "735cebd",
+          "date": "2026-11-29"
+        },
+        {
+          "n": 3,
+          "title": "Style switcher wiring, docs",
+          "status": "done",
+          "tests": [
+            "test/page.test.js",
+            "screenshots of all four Styles"
+          ],
+          "commit": "d7b375b",
+          "date": "2026-11-29"
+        },
+        {
+          "n": 4,
+          "title": "Opening page",
+          "status": "done",
+          "tests": [
+            "test/page.test.js",
+            "screenshots of the opening page in all four Styles, desktop and phone"
+          ],
+          "commit": "552011b",
+          "date": "2026-11-29"
+        }
+      ],
+      "notes": "Direction rolled with impeccable concept-seed (seed:97b70cc34fd5db53); user chose to ship all four directions as Styles. Review fixes in 5875479. Open: phone layout with controls card open not captured; Notebook hint contrast ~3.8:1."
+    },
+    {
+      "id": "F003",
+      "name": "visible take-back buttons and WASD-cluster keys",
+      "description": "Show a Take-back button for each side, lit only when that side may take back, and move all Cross keyboard controls into the cluster around WASD, dropping the arrow keys.",
+      "status": "done",
+      "created": "2026-11-29",
+      "completed": "2026-11-29",
+      "branch": "feature/F003-takeback-wasd",
+      "commit": "b44cd32",
+      "files": [
+        "src/keys.js",
+        "src/view.js",
+        "src/ui.js",
+        "index.html",
+        "README.md",
+        "GLOSSARY.md",
+        "DESIGN.md",
+        ".impeccable/design.json"
+      ],
+      "tests": [
+        "test/keys.test.js",
+        "test/view.test.js",
+        "test/page.test.js"
+      ],
+      "steps": [
+        {
+          "n": 1,
+          "title": "Key map and Shift look-around",
+          "status": "done",
+          "tests": [
+            "test/keys.test.js",
+            "test/view.test.js (slide)",
+            "headless Chrome key check"
+          ],
+          "commit": "e555211",
+          "date": "2026-11-29"
+        },
+        {
+          "n": 2,
+          "title": "Take back buttons",
+          "status": "done",
+          "tests": [
+            "test/page.test.js (Take back buttons)",
+            "headless Chrome click check",
+            "screenshots of all four Styles, 1280 and 390 wide"
+          ],
+          "commit": "e722289",
+          "date": "2026-11-29"
+        },
+        {
+          "n": 3,
+          "title": "Copy and docs",
+          "status": "done",
+          "tests": [
+            "test/page.test.js (Controls, opening, README, GLOSSARY)",
+            "screenshots of opening page and Controls panel"
+          ],
+          "commit": "fec1906",
+          "date": "2026-11-29"
+        }
+      ],
+      "notes": "Agreed 2026-11-29: (1) a Take back button under each side's score plate, in its colour; (2) always visible, disabled unless game.canTakeBack(side); (3) both clickable, each shows its key: Z for Cross, right-click for Circle; (4) Cross keys: WASD move, Space place, Z take back, E/Q zoom in/out, C centre; arrow keys removed; (5) Backspace, +/- and Enter no longer act for Cross; Enter stays for Play next game and the opening page; (6) M/H/T unchanged; (7) branch from feature/F002-styles (not merged to master); (8) key map in src/keys.js with unit tests, page tests, screenshots of all four Styles; (9) hold Shift: WASD slide the View; (10) the aiming square rides along, keeping its screen spot; (11) 3 squares per press, key repeat while held; (12) only on Cross's Turn, else the wrong-turn hint; (13) listed in Controls panel, README, and one opening-page line 'Hold Shift to look around'. ~~Keys matched by physical position (e.code)~~ -> fixed after review: on the user's QWERTZ keyboard that made the key labelled Y take back, so keys now match the printed letter (e.key). Step 2 also moved the Clean pill below the toolbar: before F003 it already ran under the toolbar at 1280-1440 px wide. No git remote: commits stay local. Branch built on feature/F002-styles, which is still unmerged."
+    },
+    {
+      "id": "F004",
+      "name": "Controls settings: rebind keys and swap devices",
+      "description": "A Keys panel where each side picks its device (Keyboard+Mouse, Mouse+Keyboard or Keyboard+Keyboard) and every key and mouse button can be rebound, saved in this browser.",
+      "status": "done",
+      "created": "2026-11-29",
+      "completed": "2026-11-29",
+      "branch": "feature/F004-controls-settings",
+      "commit": "d10d24d",
+      "files": [
+        "src/controls.js",
+        "src/ui.js",
+        "index.html",
+        "README.md",
+        "GLOSSARY.md",
+        "PRODUCT.md",
+        "DESIGN.md",
+        ".impeccable/design.json",
+        "src/keys.js (removed)",
+        "test/keys.test.js (removed)"
+      ],
+      "tests": [
+        "test/controls.test.js",
+        "test/page.test.js",
+        "headless Chrome checks: input (7), Keys panel (10), labels (5)"
+      ],
+      "steps": [
+        {
+          "n": 1,
+          "title": "Controls module",
+          "status": "done",
+          "tests": [
+            "test/controls.test.js"
+          ],
+          "commit": "474a84b",
+          "date": "2026-11-29"
+        },
+        {
+          "n": 2,
+          "title": "Input wiring",
+          "status": "done",
+          "tests": [
+            "test/page.test.js (Style key)",
+            "headless Chrome input check: K+M, K+K, M+K, rebound mouse, rebound global key, opening page"
+          ],
+          "commit": "5a87ef9",
+          "date": "2026-11-29"
+        },
+        {
+          "n": 3,
+          "title": "Keys panel",
+          "status": "done",
+          "tests": [
+            "test/page.test.js (Keys panel)",
+            "headless Chrome panel check (10 cases)",
+            "screenshots of the Keys panel in all four Styles, 1280 and 390"
+          ],
+          "commit": "575cce0",
+          "date": "2026-11-29"
+        },
+        {
+          "n": 4,
+          "title": "Live labels and docs",
+          "status": "done",
+          "tests": [
+            "test/page.test.js (labels, GLOSSARY, PRODUCT, README)",
+            "headless Chrome labels check (5 cases)",
+            "screenshots: Keyboard + Keyboard opening page and Controls sign"
+          ],
+          "commit": "d10d24d",
+          "date": "2026-11-29"
+        }
+      ],
+      "notes": "Agreed 2026-11-29: (1) each side chooses Plays with: Keyboard / Mouse; at most one side on the mouse (picking Mouse flips the other to Keyboard); Keyboard+Keyboard allowed as two key sets (browser cannot tell keyboards apart). Pieces/colours unchanged. (2) Each keyboard side has its own set: up/left/down/right, place, take back, zoom in/out, centre, Look key (held). Defaults Cross: W A S D, Space, Z, E, Q, C, Left Shift. Circle: arrows, Enter, Backspace, ], [, , Right Shift. (3) Look key per side, never shared, rebindable; Left/Right Shift told apart by e.code; Ctrl/Alt/Win refused. (4) Global keys M/H/T one shared set, rebindable. (5) Mouse side: Place and Take back each left/right/middle click, swap on conflict; drag-pan and wheel-zoom fixed; mouse side has no Look key; its keys are kept for when it switches back. (6) Mouse buttons never selectable for keyboard rows or globals; mouse-side rows show only mouse choices, key rows hidden. (7) A key belongs to one action across both sets and globals; conflicts swap. (8) Refused keys: Tab, Esc, Ctrl, Alt, Win. Enter stays fixed as Start / Play next game but may also be bound as a Place key (the two never overlap). (9) Keys panel from a toolbar button like Scoreboard; click a row then press a key, Esc cancels; Reset to defaults; usable mid-game, key press while waiting goes only to rebinding. (10) Saved in localStorage caro.controls; corrupt -> defaults. (11) All labels update live: side plates (keyboard/mouse), Take back buttons, Controls panel, opening page, toolbar tooltips, turn hints. (12) Opening page follows bindings (Style key, each keyboard side Place key, Enter always). (13) Wrong-turn hint for the side not on Turn; take back follows existing rules. (14) Each keyboard side has its own aiming square in its colour, bright only on its Turn. (15) Tally stays by side; device swap does not reset the Session. (16) GLOSSARY/PRODUCT/README: Keyboard/Mouse Player = role by device; Cross/Circle = piece; new term Controls. (17) Branch from feature/F003-takeback-wasd. (18) Done = unit tests for controls module, page tests, headless Chrome check, screenshots of panel in all four Styles at 1280 and 390. Done 2026-11-29: src/keys.js replaced by src/controls.js (storage key caro.controls). Two page tests from F003 updated: the default Look key now shows as Left Shift. Browser checks were run from scratch scripts over the Chrome DevTools protocol and are not kept in the repo. No git remote: commits stay local."
+    },
+    {
+      "id": "F005",
+      "name": "frontend/backend split",
+      "description": "Split the game into a frontend that draws the page and a backend server that stores the moves, preparing for online play.",
+      "status": "done",
+      "created": "2026-11-29",
+      "completed": "2026-11-29",
+      "branch": "feature/F005-frontend-backend",
+      "commit": "c668107",
+      "files": [
+        "server/server.js",
+        "server/store.js",
+        "src/net.js",
+        "src/game.js",
+        "src/ui.js",
+        "index.html",
+        "package.json",
+        "package-lock.json",
+        ".gitignore",
+        "README.md",
+        "GLOSSARY.md",
+        "PRODUCT.md"
+      ],
+      "tests": [
+        "test/game.test.js",
+        "test/store.test.js",
+        "test/server.test.js",
+        "test/net.test.js",
+        "test/page.test.js",
+        "headless Chrome check (17 cases)"
+      ],
+      "steps": [
+        {
+          "n": 1,
+          "title": "Save and rebuild a game",
+          "status": "done",
+          "tests": [
+            "test/game.test.js (toJSON, from)"
+          ],
+          "commit": "bb26734",
+          "date": "2026-11-29"
+        },
+        {
+          "n": 2,
+          "title": "Store",
+          "status": "done",
+          "tests": [
+            "test/store.test.js"
+          ],
+          "commit": "a8c4706",
+          "date": "2026-11-29"
+        },
+        {
+          "n": 3,
+          "title": "Server",
+          "status": "done",
+          "tests": [
+            "test/server.test.js"
+          ],
+          "commit": "a393e7d",
+          "date": "2026-11-29"
+        },
+        {
+          "n": 4,
+          "title": "Page as WebSocket client",
+          "status": "done",
+          "tests": [
+            "test/net.test.js",
+            "test/page.test.js (net.js, ui sends to Server)",
+            "headless Chrome check (17 cases): keyboard and mouse place, second tab live, take back, taken square, win + banner + Scoreboard, reload resumes, disconnect hint, input ignored, reconnect, next game"
+          ],
+          "commit": "46bd10a",
+          "date": "2026-11-29"
+        },
+        {
+          "n": 5,
+          "title": "Docs",
+          "status": "done",
+          "tests": [
+            "test/page.test.js (README, GLOSSARY, PRODUCT)"
+          ],
+          "commit": "c668107",
+          "date": "2026-11-29"
+        }
+      ],
+      "notes": "Agreed 2026-11-29: (0) pre-existing chained take-back/aim-while-waiting committed separately on F004 (09f2998); F005 branches from F004. (1) Node built-in http server, npm start, port 3000 (PORT env). (2) Server authoritative: runs shared src/board, rules, game; page sends intents and draws server state. (3) WebSocket via the ws package (first dependency). WebSocket is not by itself more secure; TLS (wss) comes from a host/proxy later; page uses wss when served over https. Page opens ws://<host>/ws; sends JSON {type:place,side,x,y}|takeBack|restart|nextGame|resetScore; server broadcasts full state to all pages after each change; refusals {type:error,reason} only to sender. Lost connection: hint Disconnected, reconnecting..., retry every 2 s, input ignored. (4) Storage: data/games/<id>.json per game (moves, firstMover, score, winner), written after every action; gitignored; game rebuilt by replaying moves. (5) Server owns the game (moves, Turn, winner, take-back, tally); Scoreboard history, Controls, Style, sound, view stay in browser localStorage. (6) No file:// mode; served by the server. (7) Server keeps one current game id in data/current.json; any page joins it; no id in URL; Restart/Next game/Reset score act on it. (8) Piece drawn only after server confirms. (9) Done = store unit tests, WebSocket tests against a real local server, existing tests green, headless Chrome: win, take back, reload resumes, second tab sees moves live. Done 2026-11-29: ws 8 added (first dependency). Server also refuses WebSocket upgrades from other origins and any path but /ws; static files limited to / and /src/<name>.js; messages capped at 4 KB. Known limit: each browser records wins in its own Scoreboard, so two tabs both record a win. Reloading still shows the opening page first. Chrome check ran from a scratch CDP script, not kept in the repo."
     }
   ]
 }
