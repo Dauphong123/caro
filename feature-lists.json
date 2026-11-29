@@ -19,22 +19,23 @@
           "tests": [
             "test/smoke.test.js"
           ],
-          "commit": null,
+          "commit": "4212e4b",
           "date": "2026-11-29"
         },
         {
           "n": 2,
           "title": "Board",
-          "status": "in_progress",
+          "status": "done",
           "tests": [
             "test/board.test.js"
           ],
-          "commit": null
+          "commit": null,
+          "date": "2026-11-29"
         },
         {
           "n": 3,
           "title": "Five rule",
-          "status": "todo",
+          "status": "in_progress",
           "tests": [
             "test/rules.test.js"
           ],
