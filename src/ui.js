@@ -346,8 +346,12 @@
   const isLookKey = (t) => SIDES.some((s) => controls.device(s) === 'keyboard' && controls.binding(s + '.look') === t);
 
   window.addEventListener('keydown', (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
     const k = e.key;
+    if (waiting) return takeKey(e);
+    // Enter/Space on a focused Keys panel button press that button, not the game
+    if ((k === 'Enter' || k === ' ') && document.activeElement && $('keysPanel').contains(document.activeElement)) return;
+    if (k === 'Escape' && !$('keysPanel').hidden) return showKeys(false);
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     const t = controls.token(e);
     if (t) held.add(t);
     if (t && isLookKey(t)) e.preventDefault();
@@ -553,6 +557,7 @@
   onClick('scoreboardBtn', () => {
     const panel = $('scoreboard');
     panel.hidden = !panel.hidden;
+    if (!panel.hidden) showKeys(false);
     $('scoreboardBtn').setAttribute('aria-pressed', String(!panel.hidden));
     renderScoreboard();
   });
@@ -569,6 +574,146 @@
   onClick('startBtn', closeOpening);
   onClick('nextBtn', nextGame);
 
+  // ---------- Keys panel ----------
+
+  const ACTION_NAMES = {
+    up: 'Move up', left: 'Move left', down: 'Move down', right: 'Move right', place: 'Place', takeBack: 'Take back',
+    zoomIn: 'Zoom in', zoomOut: 'Zoom out', centre: 'Centre', look: 'Look around (hold)',
+    mute: 'Sound on/off', help: 'Show controls', style: 'Next style',
+  };
+  const BUTTON_NAMES = ['Left', 'Middle', 'Right'];
+  const KEYS_NOTE = 'Click an action, then press its new key. Esc cancels.';
+  const slotName = (slot) => {
+    const [owner, act] = slot.split('.');
+    return (owner === 'global' ? '' : NAME[owner] + ' ') + ACTION_NAMES[act];
+  };
+  let waiting = null; // the slot waiting for its new key
+  const keysNote = (text) => ($('keysNote').textContent = text);
+
+  function bindRow(slot) {
+    const li = document.createElement('li');
+    const name = document.createElement('span');
+    name.textContent = ACTION_NAMES[slot.split('.')[1]];
+    const b = document.createElement('button');
+    const on = waiting === slot;
+    b.type = 'button';
+    b.className = 'bind';
+    b.dataset.slot = slot;
+    b.setAttribute('aria-pressed', String(on));
+    b.textContent = on ? 'Press a key…' : controls.label(slot);
+    b.setAttribute('aria-label', slotName(slot) + ': ' + (on ? 'press a key' : controls.label(slot)));
+    li.append(name, b);
+    return li;
+  }
+  function mouseRow(act) {
+    const li = document.createElement('li');
+    const name = document.createElement('span');
+    name.textContent = ACTION_NAMES[act];
+    const pick = document.createElement('div');
+    pick.className = 'pick';
+    pick.setAttribute('role', 'radiogroup');
+    pick.setAttribute('aria-label', ACTION_NAMES[act] + ' with');
+    BUTTON_NAMES.forEach((label, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('role', 'radio');
+      b.dataset.mouse = act;
+      b.dataset.button = String(i);
+      b.textContent = label;
+      b.setAttribute('aria-checked', String(controls.mouseButton(act) === i));
+      pick.append(b);
+    });
+    li.append(name, pick);
+    return li;
+  }
+  // Rebuild the panel from the Controls, keeping focus on the same control.
+  function renderKeys() {
+    const f = document.activeElement;
+    const focusSel = f && $('keysPanel').contains(f) && f.dataset
+      ? f.dataset.slot ? `[data-slot="${f.dataset.slot}"]`
+        : f.dataset.mouse ? `[data-mouse="${f.dataset.mouse}"][data-button="${f.dataset.button}"]`
+        : null
+      : null;
+    for (const side of SIDES) {
+      const kb = controls.device(side) === 'keyboard';
+      for (const b of document.querySelectorAll(`[data-side="${side}"] [data-device]`))
+        b.setAttribute('aria-checked', String(b.dataset.device === controls.device(side)));
+      const keys = $(side + 'Keys');
+      const mouse = $(side + 'Mouse');
+      keys.hidden = !kb;
+      mouse.hidden = kb;
+      mouse.classList.add('mouse');
+      keys.replaceChildren(...C.SIDE_ACTIONS.map((a) => bindRow(side + '.' + a)));
+      const fixed = document.createElement('li');
+      fixed.className = 'fixed';
+      fixed.textContent = 'Drag to look around, wheel to zoom.';
+      mouse.replaceChildren(...C.MOUSE_ACTIONS.map(mouseRow), fixed);
+    }
+    $('globalKeys').replaceChildren(...C.GLOBAL_ACTIONS.map((a) => bindRow('global.' + a)));
+    if (focusSel) {
+      const el = document.querySelector(focusSel);
+      if (el) el.focus();
+    }
+  }
+
+  // The key pressed while an action waits for its new key goes only to that action.
+  function takeKey(e) {
+    e.preventDefault();
+    if (e.key === 'Escape') {
+      waiting = null;
+      keysNote(KEYS_NOTE);
+      return renderKeys();
+    }
+    const slot = waiting;
+    const r = controls.bind(slot, e);
+    if (!r.ok) return keysNote(r.reason + ' Press another key, or Esc to cancel.');
+    waiting = null;
+    keysNote(slotName(slot) + ' now uses ' + controls.label(slot) + '.' + (r.swapped ? ' ' + slotName(r.swapped) + ' moved to ' + controls.label(r.swapped) + '.' : ''));
+    renderKeys();
+  }
+
+  function showKeys(open) {
+    $('keysPanel').hidden = !open;
+    // sit just under the toolbar, however many rows it wraps into
+    const top = document.querySelector('.tools').getBoundingClientRect().bottom + 10;
+    $('keysPanel').style.top = top + 'px';
+    $('keysPanel').style.maxHeight = 'calc(100vh - ' + (top + 14) + 'px)';
+    $('keysBtn').setAttribute('aria-pressed', String(open));
+    waiting = null;
+    if (open) {
+      $('scoreboard').hidden = true;
+      $('scoreboardBtn').setAttribute('aria-pressed', 'false');
+      keysNote(KEYS_NOTE);
+    }
+    renderKeys();
+  }
+  onClick('keysBtn', () => showKeys($('keysPanel').hidden));
+
+  $('keysPanel').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.slot) {
+      waiting = waiting === b.dataset.slot ? null : b.dataset.slot;
+      keysNote(waiting ? 'Press the new key for ' + slotName(waiting) + '. Esc cancels.' : KEYS_NOTE);
+      renderKeys();
+    } else if (b.dataset.device) {
+      const side = b.closest('[data-side]').dataset.side;
+      waiting = null;
+      controls.setDevice(side, b.dataset.device);
+      const other = side === 'cross' ? 'circle' : 'cross';
+      keysNote(NAME[side] + ' plays with the ' + controls.device(side) + ', ' + NAME[other] + ' with the ' + controls.device(other) + '.');
+    } else if (b.dataset.mouse) {
+      const r = controls.bindMouse(b.dataset.mouse, Number(b.dataset.button));
+      keysNote(ACTION_NAMES[b.dataset.mouse] + ' is now ' + controls.mouseLabel(b.dataset.mouse) + '.' + (r.swapped ? ' ' + ACTION_NAMES[r.swapped] + ' moved to ' + controls.mouseLabel(r.swapped) + '.' : ''));
+    } else if (b.id === 'keysReset') {
+      waiting = null;
+      controls.reset();
+      keysNote('Every key, button and device is back to its default.');
+    }
+    // a mouse click leaves the button, so the next key goes to the game (or to the waiting action)
+    if (e.detail > 0) b.blur();
+  });
+
   // ---------- start ----------
   if (sound.muted) {
     $('muteBtn').textContent = 'Sound off';
@@ -583,6 +728,10 @@
   renderScoreboard();
 
   // exposed for debugging in the console
-  controls.onChange(afterTurnChange);
+  controls.onChange(() => {
+    renderKeys();
+    afterTurnChange();
+  });
+  renderKeys();
   window.caro = { game, view, scoreboard, cursors, controls };
 })();

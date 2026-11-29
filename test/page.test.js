@@ -137,3 +137,49 @@ test('GLOSSARY defines Look around', () => {
   const g = fs.readFileSync(path.join(__dirname, '..', 'GLOSSARY.md'), 'utf8');
   assert.match(g, /\*\*Look around\*\*:/);
 });
+
+// ---------- F004: Keys panel ----------
+
+const panel = () => {
+  const m = html.match(/<aside class="board-panel keys-panel" id="keysPanel"[^>]*>([\s\S]*?)<\/aside>/);
+  assert.ok(m, 'missing #keysPanel aside');
+  return m;
+};
+
+test('toolbar has a Keys button that opens the Keys panel', () => {
+  const tools = html.match(/<div class="tools">([\s\S]*?)<\/div>/)[1];
+  assert.match(tools, /<button id="keysBtn" aria-pressed="false"[^>]*>Keys<\/button>/);
+  assert.match(panel()[0], /\bhidden\b/, 'panel starts hidden');
+});
+
+test('Keys panel has a device choice, a key list per side, shared keys, a note and Reset', () => {
+  const body = panel()[1];
+  for (const side of ['cross', 'circle']) {
+    const sec = body.match(new RegExp(`<section class="keys-side ${side}" data-side="${side}">([\\s\\S]*?)</section>`));
+    assert.ok(sec, `missing ${side} section`);
+    assert.match(sec[1], /role="radiogroup"/);
+    assert.match(sec[1], /data-device="keyboard"[^>]*>Keyboard</);
+    assert.match(sec[1], /data-device="mouse"[^>]*>Mouse</);
+    assert.match(sec[1], new RegExp(`<ul class="bindings" id="${side}Keys"></ul>`));
+    assert.match(sec[1], new RegExp(`<ul class="bindings" id="${side}Mouse"></ul>`));
+  }
+  assert.match(body, /<ul class="bindings" id="globalKeys"><\/ul>/);
+  assert.match(body, /id="keysNote" role="status"/);
+  assert.match(body, /<button id="keysReset"[^>]*>Reset to defaults<\/button>/);
+});
+
+test('page keeps the Keys panel ids the scripts use', () => {
+  for (const id of ['keysBtn', 'keysPanel', 'crossKeys', 'circleKeys', 'crossMouse', 'circleMouse', 'globalKeys', 'keysNote', 'keysReset'])
+    assert.match(html, new RegExp(`id="${id}"`), `missing #${id}`);
+});
+
+test('ui builds the Keys panel from the Controls and rebinds with the next key, Esc cancels', () => {
+  const ui = fs.readFileSync(path.join(__dirname, '..', 'src', 'ui.js'), 'utf8');
+  assert.match(ui, /function renderKeys/);
+  assert.match(ui, /controls\.bind\(/);
+  assert.match(ui, /controls\.bindMouse\(/);
+  assert.match(ui, /controls\.setDevice\(/);
+  assert.match(ui, /controls\.reset\(\)/);
+  assert.match(ui, /k === 'Escape'/);
+  assert.match(ui, /onClick\('keysBtn'/);
+});

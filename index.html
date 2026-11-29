@@ -124,6 +124,29 @@
   .board-panel li.now time::after { content: " (this sitting)"; }
   .empty { color: var(--ink-soft); margin: 4px 0 12px; }
 
+  /* ---------- Keys panel ---------- */
+  .keys-panel { width: 420px; }
+  .keys-side { color: var(--ink); }
+  .keys-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .keys-panel h3 { margin: 10px 0 6px; font: 700 13px var(--ui); }
+  .keys-panel h3.cross { color: var(--cross); }
+  .keys-panel h3.circle { color: var(--circle); }
+  .device, .pick { display: flex; gap: 4px; }
+  .device { margin-bottom: 6px; }
+  .device button, .pick button { flex: 1; padding: 3px 6px; font-size: 12px; }
+  .keys-panel [role="radio"][aria-checked="true"] { background: var(--btn-on); color: var(--btn-on-ink); }
+  .bindings { list-style: none; margin: 0; padding: 0; }
+  .bindings[hidden] { display: none; }
+  .board-panel .bindings li { align-items: center; gap: 8px; padding: 3px 0; font-size: 13px; }
+  .board-panel .bindings.mouse li { flex-direction: column; align-items: stretch; gap: 4px; }
+  .bindings li.fixed { color: var(--ink-soft); border-bottom: 0; }
+  .bind { min-width: 72px; padding: 2px 8px; font: 600 12px var(--ui); }
+  .keys-panel button { white-space: nowrap; }
+  [data-theme="stools"] .keys-panel .bind, [data-theme="stools"] .device button, [data-theme="stools"] .pick button { padding: 4px 10px; }
+  .keys-shared { columns: 2; column-gap: 16px; }
+  .keys-shared li { break-inside: avoid; }
+  .keys-note { min-height: 2.8em; margin: 10px 0 8px; font-size: 13px; color: var(--ink-soft); }
+
   /* ---------- Enamel: the score as two house-number plates ---------- */
   [data-theme="enamel"] .side {
     --fill: var(--cross);
@@ -298,6 +321,8 @@
     [data-theme="stools"] .turn { top: 236px; }
     [data-theme="notebook"] .turn { display: none; }
     .banner, [data-theme] .banner { top: auto; bottom: 14px; }
+    .keys-panel { left: 14px; right: 14px; width: auto; }
+    .keys-cols, .keys-shared { grid-template-columns: 1fr; columns: 1; }
   }
   @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; }
@@ -324,6 +349,7 @@
   <button id="restartBtn" title="Clear the board without a result">Restart</button>
   <button id="sessionBtn" title="Start a new sitting with a fresh tally">New session</button>
   <button id="scoreboardBtn" aria-pressed="false">Scoreboard</button>
+  <button id="keysBtn" aria-pressed="false" title="Change who plays with what, and every key">Keys</button>
   <button id="muteBtn" aria-pressed="false" title="M">Sound on</button>
   <button id="styleBtn" title="T: switch to the next style">Style: Enamel</button>
   <button id="helpBtn" aria-pressed="true" title="H">Controls</button>
@@ -356,6 +382,28 @@
   <ol id="sessionList"></ol>
   <p class="empty" id="emptyNote">No games won yet. Finish a game to start the list.</p>
   <button id="clearBtn">Clear scoreboard</button>
+</aside>
+
+<aside class="board-panel keys-panel" id="keysPanel" aria-labelledby="keysTitle" hidden>
+  <h2 id="keysTitle">Keys</h2>
+  <div class="keys-cols">
+    <section class="keys-side cross" data-side="cross">
+      <h3 class="cross">Cross plays with</h3>
+      <div class="device" role="radiogroup" aria-label="Cross plays with"><button type="button" data-device="keyboard" role="radio">Keyboard</button><button type="button" data-device="mouse" role="radio">Mouse</button></div>
+      <ul class="bindings" id="crossKeys"></ul>
+      <ul class="bindings" id="crossMouse"></ul>
+    </section>
+    <section class="keys-side circle" data-side="circle">
+      <h3 class="circle">Circle plays with</h3>
+      <div class="device" role="radiogroup" aria-label="Circle plays with"><button type="button" data-device="keyboard" role="radio">Keyboard</button><button type="button" data-device="mouse" role="radio">Mouse</button></div>
+      <ul class="bindings" id="circleKeys"></ul>
+      <ul class="bindings" id="circleMouse"></ul>
+    </section>
+  </div>
+  <h3>Both players</h3>
+  <div class="keys-shared"><ul class="bindings" id="globalKeys"></ul></div>
+  <p class="keys-note" id="keysNote" role="status"></p>
+  <button id="keysReset">Reset to defaults</button>
 </aside>
 
 <div class="banner" id="banner" hidden>

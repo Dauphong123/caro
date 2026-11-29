@@ -271,9 +271,14 @@
         {
           "n": 3,
           "title": "Keys panel",
-          "status": "todo",
-          "tests": [],
-          "commit": null
+          "status": "done",
+          "tests": [
+            "test/page.test.js (Keys panel)",
+            "headless Chrome panel check (10 cases)",
+            "screenshots of the Keys panel in all four Styles, 1280 and 390"
+          ],
+          "commit": null,
+          "date": "2026-11-29"
         },
         {
           "n": 4,
