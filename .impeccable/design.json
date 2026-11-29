@@ -461,7 +461,7 @@
       "kind": "card",
       "refersTo": "controls-sign",
       "description": "Iron street-name sign listing each side's controls.",
-      "html": "<section class=\"ds-sign\"><div><h2 class=\"ds-x\">Cross, keyboard</h2><ul><li><kbd>Space</kbd> or <kbd>Enter</kbd> place</li><li><kbd>Backspace</kbd> take back your move</li></ul></div><div><h2 class=\"ds-o\">Circle, mouse</h2><ul><li>Click to place</li><li>Drag to move the board</li></ul></div></section>",
+      "html": "<section class=\"ds-sign\"><div><h2 class=\"ds-x\">Cross, keyboard</h2><ul><li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move, <kbd>Space</kbd> place</li><li><kbd>Z</kbd> take back your move</li></ul></div><div><h2 class=\"ds-o\">Circle, mouse</h2><ul><li>Click to place</li><li>Drag to move the board</li></ul></div></section>",
       "css": ".ds-sign { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 28px; max-width: 620px; padding: 20px 24px; background: #1E2B2E; color: #fff; border-radius: 10px; font: 15px/1.45 \"Bahnschrift\", \"Segoe UI\", system-ui, sans-serif; box-shadow: inset 0 0 0 6px #1E2B2E, inset 0 0 0 8px #fff, 0 2px 6px rgba(30,43,46,.25); } .ds-sign h2 { margin: 0 0 4px; font: 700 15px \"Bahnschrift\", \"Segoe UI\", system-ui, sans-serif; } .ds-sign .ds-x { color: #FF9295; } .ds-sign .ds-o { color: #AFC2FF; } .ds-sign ul { margin: 0; padding: 0; list-style: none; } .ds-sign li { color: #C3CDCE; } .ds-sign kbd { font: 600 13px \"Bahnschrift\", \"Segoe UI\", system-ui, sans-serif; color: #fff; border: 1px solid #C3CDCE; border-radius: 4px; padding: 0 5px; }"
     },
     {

@@ -106,3 +106,33 @@ test('ui lights each Take back button only when that side may take back, and wir
   assert.match(ui, /onClick\('crossTakeBack', \(\) => takeBack\('cross'\)\)/);
   assert.match(ui, /onClick\('circleTakeBack', \(\) => takeBack\('circle'\)\)/);
 });
+
+test('Controls panel lists the WASD-cluster keys for Cross and no arrows, Backspace or Enter', () => {
+  const help = html.match(/<section class="help" id="help">([\s\S]*?)<\/section>/)[1];
+  const cross = help.match(/<h2 class="cross">[\s\S]*?<\/ul>/)[0];
+  for (const k of ['W', 'A', 'S', 'D', 'Space', 'Z', 'Q', 'E', 'C', 'Shift']) assert.match(cross, new RegExp(`<kbd>${k}</kbd>`), `Controls miss ${k}`);
+  assert.match(cross, /look around/i);
+  assert.doesNotMatch(cross, /[←↑↓→]|Arrow|Backspace|Enter|<kbd>\+<\/kbd>|<kbd>−<\/kbd>/);
+});
+
+test('opening page tells Cross the new keys and how to look around', () => {
+  const who = html.match(/<div class="who-side cross">([\s\S]*?)<\/div>/)[1];
+  assert.doesNotMatch(who, /Arrows/);
+  assert.match(who, /WASD/);
+  assert.match(who, /Hold Shift to look around/);
+});
+
+test('README controls table documents the new Cross keys', () => {
+  const readme = fs.readFileSync(path.join(__dirname, '..', 'README.md'), 'utf8');
+  const table = readme.match(/## Controls([\s\S]*?)##/)[1];
+  assert.doesNotMatch(table, /Arrows|Backspace|`\+`/);
+  assert.match(table, /\| Take back \| Z /);
+  assert.match(table, /Shift/);
+  assert.match(table, /`Q` \/ `E`/);
+  assert.match(table, /Take back button/);
+});
+
+test('GLOSSARY defines Look around', () => {
+  const g = fs.readFileSync(path.join(__dirname, '..', 'GLOSSARY.md'), 'utf8');
+  assert.match(g, /\*\*Look around\*\*:/);
+});

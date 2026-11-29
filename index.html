@@ -95,6 +95,7 @@
   .help ul { margin: 0; padding: 0; list-style: none; }
   .help li { color: var(--sign-soft); }
   .help kbd { font: 600 13px var(--ui); color: var(--sign-ink); border: 1px solid var(--sign-soft); border-radius: 4px; padding: 0 5px; }
+  .help kbd + kbd { margin-left: 2px; }
   .help[hidden] { display: none; }
 
   .banner { position: fixed; left: 0; right: 0; top: 160px; display: flex; justify-content: center; pointer-events: none; }
@@ -332,10 +333,10 @@
   <div>
     <h2 class="cross">Cross, keyboard</h2>
     <ul>
-      <li><kbd>←↑↓→</kbd> or <kbd>WASD</kbd> move</li>
-      <li><kbd>Space</kbd> or <kbd>Enter</kbd> place</li>
-      <li><kbd>Backspace</kbd> take back your move</li>
-      <li><kbd>+</kbd> <kbd>−</kbd> zoom, <kbd>C</kbd> centre</li>
+      <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move, <kbd>Space</kbd> place</li>
+      <li><kbd>Z</kbd> take back your move</li>
+      <li>Hold <kbd>Shift</kbd> + <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> look around</li>
+      <li><kbd>E</kbd> <kbd>Q</kbd> zoom in/out, <kbd>C</kbd> centre</li>
     </ul>
   </div>
   <div>
@@ -343,6 +344,7 @@
     <ul>
       <li>Click to place</li>
       <li>Right-click to take back your move</li>
+      <li>Or click your Take back button</li>
       <li>Drag to move the board, wheel to zoom</li>
     </ul>
   </div>
@@ -371,7 +373,7 @@
     <h1 id="openingTitle">Caro</h1>
     <p class="lede">Five in a row on a board with no edges. Two players, one computer.</p>
     <div class="who">
-      <div class="who-side cross"><h2>Cross plays with the keyboard</h2><p>Arrows or WASD to aim, Space to place.</p></div>
+      <div class="who-side cross"><h2>Cross plays with the keyboard</h2><p>WASD to aim, Space to place, Z to take back. Hold Shift to look around.</p></div>
       <div class="who-side circle"><h2>Circle plays with the mouse</h2><p>Click a square to place, drag to look around.</p></div>
     </div>
     <p class="rule">Cross moves first. Five in a row wins, unless both ends are capped. After each game the loser starts.</p>

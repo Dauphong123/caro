@@ -31,6 +31,10 @@ The period in which exactly one side may act: place a piece, take back, and stee
 The visible window onto the Board. Only the side whose Turn it is may move it.
 _Avoid_: camera, viewport
 
+**Look around**:
+Moving the View without changing where Cross aims on screen, to see another part of the Board. Like any move of the View, only on your own Turn.
+_Avoid_: scroll, pan (for the keyboard)
+
 **Five**:
 Five or more of one side's pieces unbroken in a row, column or diagonal that is not Blocked. Making a Five wins the Game.
 _Avoid_: line, win line

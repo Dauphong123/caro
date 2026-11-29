@@ -247,6 +247,9 @@ Gently rounded rectangles throughout, sized by role: keycaps and the turn tag at
 ### Side Plates (signature)
 Two 168x108 house-number plates, Cross then Circle. Name at top-left (700), device at bottom-left (400), numeral bottom-right in the condensed face. Waiting: white field, side-colour text, side-colour rim. On turn: side-colour field, white text, white rim. The swap animates background, colour and rim over 180ms and is the system's signature move. Reduced motion removes the transition.
 
+### Take Back Buttons
+One under each side's plate (beside it in the one-line Notebook header and Clean pill, on the outer edge). Lit in that side's colour with white text and a white-rimmed keycap (`Z`, `right-click`) only while that side may take back; otherwise a pale disabled chip in the button background. The lit state is the rule made visible. On phones the keycap is dropped to save width.
+
 ### Turn Tag
 A small iron tag under the plates ("Cross to move", "Cross wins"), 600 15px white, 4px radius.
 

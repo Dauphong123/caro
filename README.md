@@ -16,9 +16,11 @@ The game opens on a short opening page: who plays with what, the rule, and a Sty
 
 | | Cross (keyboard) | Circle (mouse) |
 |---|---|---|
-| Aim / place | Arrows or WASD, then Space/Enter | Click a square |
-| Take back | Backspace | Right-click |
-| View | `+` / `-` zoom, `C` centre on last move (the view also follows the cursor) | Drag to move, wheel to zoom |
+| Aim / place | WASD, then Space | Click a square |
+| Take back | Z | Right-click |
+| View | Hold Shift + WASD to look around (3 squares a press, the aim rides along), `Q` / `E` zoom out/in, `C` centre on last move (the view also follows the cursor) | Drag to move, wheel to zoom |
+
+All of Cross's keys sit around WASD (matched by key position, so any keyboard layout works); the arrow keys are not used. Each side also has a **Take back button** under its score: it lights up only while that side may take back, and either player can click it.
 
 Either player: `M` sound on/off, `H` show/hide controls, `T` next style, Enter or "Play next game" after a win.
 
@@ -32,7 +34,7 @@ Terms: see [GLOSSARY.md](GLOSSARY.md).
 
 ## Code
 
-Plain scripts, no build: `src/board.js` (sparse grid), `src/rules.js` (Five rule), `src/game.js` (turns, take-back, tally), `src/scoreboard.js` (sessions in localStorage), `src/view.js` (pan/zoom), `src/sound.js` (Web Audio tones), `src/theme.js` (Styles, saved choice), `src/ui.js` (canvas + input). The logic files load in both the browser and Node.
+Plain scripts, no build: `src/board.js` (sparse grid), `src/rules.js` (Five rule), `src/game.js` (turns, take-back, tally), `src/scoreboard.js` (sessions in localStorage), `src/view.js` (pan/zoom/slide), `src/keys.js` (Cross's key map), `src/sound.js` (Web Audio tones), `src/theme.js` (Styles, saved choice), `src/ui.js` (canvas + input). The logic files load in both the browser and Node.
 
 ## Tests
 
