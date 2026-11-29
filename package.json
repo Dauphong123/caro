@@ -2,8 +2,12 @@
   "name": "caro",
   "version": "0.1.0",
   "private": true,
-  "description": "Local two-player caro on an unlimited board",
+  "description": "Two-player caro on an unlimited board, served by a small Node server",
   "scripts": {
-    "test": "node --test test/"
+    "test": "node --test test/",
+    "start": "node server/server.js"
+  },
+  "dependencies": {
+    "ws": "^8.23.1"
   }
 }

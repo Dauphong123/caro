@@ -345,14 +345,17 @@
         {
           "n": 3,
           "title": "Server",
-          "status": "in_progress",
-          "tests": [],
-          "commit": null
+          "status": "done",
+          "tests": [
+            "test/server.test.js"
+          ],
+          "commit": null,
+          "date": "2026-11-29"
         },
         {
           "n": 4,
           "title": "Page as WebSocket client",
-          "status": "todo",
+          "status": "in_progress",
           "tests": [],
           "commit": null
         },
