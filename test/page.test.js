@@ -77,3 +77,32 @@ test('page loads theme.js before ui.js', () => {
   const b = html.indexOf('src/ui.js');
   assert.ok(a > 0 && a < b);
 });
+
+test('page has a Take back button for each side that shows its key', () => {
+  const cross = html.match(/<button[^>]*id="crossTakeBack"[^>]*>([\s\S]*?)<\/button>/);
+  const circle = html.match(/<button[^>]*id="circleTakeBack"[^>]*>([\s\S]*?)<\/button>/);
+  assert.ok(cross, 'missing #crossTakeBack button');
+  assert.ok(circle, 'missing #circleTakeBack button');
+  assert.match(cross[1], /Take back/);
+  assert.match(cross[1], /<kbd>Z<\/kbd>/);
+  assert.match(circle[1], /Take back/);
+  assert.match(circle[1], /right-click/i);
+});
+
+test('Take back buttons start disabled (nothing to take back on an empty board)', () => {
+  assert.match(html, /<button[^>]*id="crossTakeBack"[^>]*\bdisabled\b/);
+  assert.match(html, /<button[^>]*id="circleTakeBack"[^>]*\bdisabled\b/);
+});
+
+test('Take back buttons sit with their side, under the score', () => {
+  const score = html.match(/<div class="score"[\s\S]*?<div class="turn/)[0];
+  assert.match(score, /id="crossSide"[\s\S]*id="crossTakeBack"[\s\S]*id="circleSide"[\s\S]*id="circleTakeBack"/);
+});
+
+test('ui lights each Take back button only when that side may take back, and wires the clicks', () => {
+  const ui = fs.readFileSync(path.join(__dirname, '..', 'src', 'ui.js'), 'utf8');
+  assert.match(ui, /\$\('crossTakeBack'\)\.disabled = !game\.canTakeBack\('cross'\)/);
+  assert.match(ui, /\$\('circleTakeBack'\)\.disabled = !game\.canTakeBack\('circle'\)/);
+  assert.match(ui, /onClick\('crossTakeBack', \(\) => takeBack\('cross'\)\)/);
+  assert.match(ui, /onClick\('circleTakeBack', \(\) => takeBack\('circle'\)\)/);
+});

@@ -256,6 +256,8 @@
     $('circleScore').textContent = game.score.circle;
     $('crossSide').classList.toggle('on', !game.winner && game.turn === 'cross');
     $('circleSide').classList.toggle('on', !game.winner && game.turn === 'circle');
+    $('crossTakeBack').disabled = !game.canTakeBack('cross');
+    $('circleTakeBack').disabled = !game.canTakeBack('circle');
     const side = game.winner || game.turn;
     const note = $('turnNote');
     note.textContent = (side === 'cross' ? 'Cross' : 'Circle') + (game.winner ? ' wins' : ' to move');
@@ -528,6 +530,8 @@
     scoreboard.clear();
     renderScoreboard();
   });
+  onClick('crossTakeBack', () => takeBack('cross'));
+  onClick('circleTakeBack', () => takeBack('circle'));
   onClick('muteBtn', toggleMute);
   onClick('helpBtn', toggleHelp);
   onClick('styleBtn', () => applyTheme(theme.next()));

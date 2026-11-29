@@ -53,7 +53,19 @@
   .score { position: fixed; top: 14px; left: 14px; display: flex; align-items: flex-start; gap: 10px; user-select: none; }
   .side b { font-family: var(--numerals); font-variant-numeric: tabular-nums; }
   .dash { display: none; }
-  .turn { position: fixed; top: 136px; left: 14px; padding: 4px 11px; border-radius: 4px; background: var(--mark); color: #fff; font-weight: 600; user-select: none; }
+  /* each side's score plate with its Take back button underneath */
+  .seat { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+  .takeback {
+    --fill: var(--cross);
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    padding: 4px 10px; font-size: 14px; white-space: nowrap; color: #fff; background: var(--fill); border-color: var(--fill);
+  }
+  .takeback.circle { --fill: var(--circle); }
+  .takeback:hover { background: var(--fill); filter: brightness(1.12); }
+  .takeback kbd { font: 600 12px var(--ui); padding: 0 5px; border: 1px solid rgba(255,255,255,.7); border-radius: 4px; }
+  .takeback:disabled { color: var(--ink-soft); background: var(--btn-bg); border-color: var(--line-soft); cursor: default; filter: none; opacity: .75; }
+  .takeback:disabled kbd { border-color: var(--line-soft); }
+  .turn { position: fixed; top: 176px; left: 14px; padding: 4px 11px; border-radius: 4px; background: var(--mark); color: #fff; font-weight: 600; user-select: none; }
 
   .tools { position: fixed; top: 14px; right: 14px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; max-width: calc(100vw - 28px); }
   button {
@@ -152,6 +164,10 @@
   [data-theme="notebook"] .side.circle .name { order: 3; }
   [data-theme="notebook"] .side.circle small { order: 1; }
   [data-theme="notebook"] .side.circle b { order: 2; }
+  [data-theme="notebook"] .seat, [data-theme="clean"] .seat { flex-direction: row-reverse; align-items: center; gap: 10px; }
+  [data-theme="notebook"] .seat.circle, [data-theme="clean"] .seat.circle { flex-direction: row; }
+  [data-theme="notebook"] .takeback, [data-theme="clean"] .takeback { padding: 2px 8px; font-size: 13px; }
+  [data-theme="notebook"] .takeback { font-family: var(--ui); }
   [data-theme="notebook"] .dash { display: inline; font-size: 26px; color: var(--ink-soft); }
   [data-theme="notebook"] .turn { display: none; }
   [data-theme="notebook"] button { font-weight: 400; font-size: 14px; border-width: 1.5px; }
@@ -164,7 +180,7 @@
 
   /* ---------- Clean: a centred status pill ---------- */
   [data-theme="clean"] .score {
-    left: 50%; transform: translateX(-50%); align-items: center; gap: 14px;
+    top: 62px; left: 50%; transform: translateX(-50%); align-items: center; gap: 14px;
     padding: 7px 18px; background: #F3F4F6; border-radius: 999px; font-weight: 600;
   }
   [data-theme="clean"] .side { display: flex; align-items: baseline; gap: 8px; color: var(--ink-soft); }
@@ -175,13 +191,13 @@
   [data-theme="clean"] .side.circle { --fill: var(--circle); }
   [data-theme="clean"] .side.circle .name { order: 2; }
   [data-theme="clean"] .dash { display: inline; color: var(--ink-soft); }
-  [data-theme="clean"] .turn { top: 62px; left: 50%; transform: translateX(-50%); border-radius: 999px; font-size: 13px; }
+  [data-theme="clean"] .turn { top: 112px; left: 50%; transform: translateX(-50%); border-radius: 999px; font-size: 13px; }
   [data-theme="clean"] .turn.cross { background: var(--cross); }
   [data-theme="clean"] .turn.circle { background: var(--circle); }
   [data-theme="clean"] button { border-width: 1px; font-weight: 500; }
   [data-theme="clean"] .help { border: 1px solid var(--line); box-shadow: 0 4px 16px rgba(17,24,39,.08); border-radius: 12px; }
   [data-theme="clean"] .board-panel, [data-theme="clean"] .banner .card { border-width: 1px; border-radius: 12px; box-shadow: 0 8px 28px rgba(17,24,39,.1); }
-  [data-theme="clean"] .banner { top: 104px; }
+  [data-theme="clean"] .banner { top: 156px; }
   [data-theme="clean"] .banner h1 { font-family: var(--ui); font-size: 32px; }
 
   /* ---------- Tea stools: each side's score on a plastic stool top ---------- */
@@ -200,7 +216,9 @@
   [data-theme="stools"] .side .name { font-weight: 700; font-size: 14px; order: 2; }
   [data-theme="stools"] .side b { font-size: 50px; line-height: 1; font-weight: 900; order: 1; }
   [data-theme="stools"] .side small { display: none; }
-  [data-theme="stools"] .turn { top: 146px; border-radius: 999px; background: var(--ink); }
+  [data-theme="stools"] .seat { align-items: center; }
+  [data-theme="stools"] .takeback { padding: 4px 12px; }
+  [data-theme="stools"] .turn { top: 186px; border-radius: 999px; background: var(--ink); }
   [data-theme="stools"] button { box-shadow: 0 2px 3px rgba(42,47,51,.25); padding: 7px 16px; }
   [data-theme="stools"] .help, [data-theme="stools"] .board-panel { border-radius: 18px; border: 0; box-shadow: 0 6px 18px rgba(42,47,51,.22); }
   [data-theme="stools"] .banner .card { border-radius: 24px; border: 0; }
@@ -266,14 +284,17 @@
     .who { grid-template-columns: 1fr; }
     .help, [data-theme] .help { left: 14px; right: 14px; width: auto; grid-template-columns: 1fr; gap: 10px; }
     .score, [data-theme] .score { top: 96px; }
-    .turn { top: 194px; }
+    .turn { top: 228px; }
     [data-theme="enamel"] .side { width: 136px; height: 88px; padding: 11px 14px 8px; }
     [data-theme="enamel"] .side b { font-size: 50px; }
     [data-theme="enamel"] .side small, [data-theme="notebook"] .side small { display: none; }
     [data-theme="clean"] .turn { top: 144px; }
+    .takeback kbd { display: none; }
+    [data-theme="notebook"] .score { gap: 8px; padding: 6px 10px 8px; }
+    [data-theme="notebook"] .seat, [data-theme="clean"] .seat { gap: 6px; }
     [data-theme="stools"] .side { width: 100px; height: 100px; }
     [data-theme="stools"] .side b { font-size: 40px; }
-    [data-theme="stools"] .turn { top: 204px; }
+    [data-theme="stools"] .turn { top: 236px; }
     [data-theme="notebook"] .turn { display: none; }
     .banner, [data-theme] .banner { top: auto; bottom: 14px; }
   }
@@ -285,10 +306,16 @@
 <body>
 <canvas id="board" aria-label="Caro board"></canvas>
 
-<div class="score" aria-live="polite">
-  <div class="side cross" id="crossSide"><span class="name">Cross</span><b id="crossScore">0</b><small>keyboard</small></div>
+<div class="score">
+  <div class="seat cross">
+    <div class="side cross" id="crossSide" aria-live="polite"><span class="name">Cross</span><b id="crossScore">0</b><small>keyboard</small></div>
+    <button class="takeback cross" id="crossTakeBack" title="Take back Cross's last move, before Circle replies" disabled>Take back <kbd>Z</kbd></button>
+  </div>
   <span class="dash">–</span>
-  <div class="side circle" id="circleSide"><span class="name">Circle</span><b id="circleScore">0</b><small>mouse</small></div>
+  <div class="seat circle">
+    <div class="side circle" id="circleSide" aria-live="polite"><span class="name">Circle</span><b id="circleScore">0</b><small>mouse</small></div>
+    <button class="takeback circle" id="circleTakeBack" title="Take back Circle's last move, before Cross replies" disabled>Take back <kbd>right-click</kbd></button>
+  </div>
 </div>
 <div class="turn cross" id="turnNote">Cross to move</div>
 

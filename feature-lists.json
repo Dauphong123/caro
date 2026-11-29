@@ -193,15 +193,20 @@
             "test/view.test.js (slide)",
             "headless Chrome key check"
           ],
-          "commit": null,
+          "commit": "e555211",
           "date": "2026-11-29"
         },
         {
           "n": 2,
           "title": "Take back buttons",
-          "status": "todo",
-          "tests": [],
-          "commit": null
+          "status": "done",
+          "tests": [
+            "test/page.test.js (Take back buttons)",
+            "headless Chrome click check",
+            "screenshots of all four Styles, 1280 and 390 wide"
+          ],
+          "commit": null,
+          "date": "2026-11-29"
         },
         {
           "n": 3,
@@ -211,7 +216,7 @@
           "commit": null
         }
       ],
-      "notes": "Agreed 2026-11-29: (1) a Take back button under each side's score plate, in its colour; (2) always visible, disabled unless game.canTakeBack(side); (3) both clickable, each shows its key: Z for Cross, right-click for Circle; (4) Cross keys: WASD move, Space place, Z take back, E/Q zoom in/out, C centre; arrow keys removed; (5) Backspace, +/- and Enter no longer act for Cross; Enter stays for Play next game and the opening page; (6) M/H/T unchanged; (7) branch from feature/F002-styles (not merged to master); (8) key map in src/keys.js with unit tests, page tests, screenshots of all four Styles; (9) hold Shift: WASD slide the View; (10) the aiming square rides along, keeping its screen spot; (11) 3 squares per press, key repeat while held; (12) only on Cross's Turn, else the wrong-turn hint; (13) listed in Controls panel, README, and one opening-page line 'Hold Shift to look around'. Keys matched by physical position (e.code) so they stay in the WASD cluster on any layout."
+      "notes": "Agreed 2026-11-29: (1) a Take back button under each side's score plate, in its colour; (2) always visible, disabled unless game.canTakeBack(side); (3) both clickable, each shows its key: Z for Cross, right-click for Circle; (4) Cross keys: WASD move, Space place, Z take back, E/Q zoom in/out, C centre; arrow keys removed; (5) Backspace, +/- and Enter no longer act for Cross; Enter stays for Play next game and the opening page; (6) M/H/T unchanged; (7) branch from feature/F002-styles (not merged to master); (8) key map in src/keys.js with unit tests, page tests, screenshots of all four Styles; (9) hold Shift: WASD slide the View; (10) the aiming square rides along, keeping its screen spot; (11) 3 squares per press, key repeat while held; (12) only on Cross's Turn, else the wrong-turn hint; (13) listed in Controls panel, README, and one opening-page line 'Hold Shift to look around'. Keys matched by physical position (e.code) so they stay in the WASD cluster on any layout. Step 2 also moved the Clean pill below the toolbar: before F003 it already ran under the toolbar at 1280-1440 px wide."
     }
   ]
 }
