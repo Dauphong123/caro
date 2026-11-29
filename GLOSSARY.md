@@ -62,6 +62,13 @@ One play from an empty Board until a Five is made or the Game is Restarted. The 
 Abandoning the current Game without a result and starting an empty Board.
 _Avoid_: reset, new game
 
+**Current game**:
+The one Game the Server is keeping right now. Every page that connects joins it; Restart, Play next game and New session act on it.
+
+**Server**:
+The program that keeps the Current game, decides whether each move is allowed, saves the moves, and tells every connected page what changed. The page only draws what the Server says.
+_Avoid_: backend, host
+
 **Session**:
 A sitting of consecutive Games between the two players, with its own tally of wins.
 
