@@ -4,15 +4,80 @@
       "id": "F001",
       "name": "playable caro game",
       "description": "Local two-player caro on an unlimited board: keyboard Cross (red) vs mouse Circle (blue), take-back, restart, sounds, and a Scoreboard kept across Sessions.",
-      "status": "open",
+      "status": "in_progress",
       "created": "2026-11-29",
       "completed": null,
-      "branch": null,
+      "branch": "feature/F001-playable-caro",
       "commit": null,
       "files": [],
       "tests": [],
-      "steps": [],
-      "notes": ""
+      "steps": [
+        {
+          "n": 1,
+          "title": "Project skeleton",
+          "status": "done",
+          "tests": [
+            "test/smoke.test.js"
+          ],
+          "commit": null,
+          "date": "2026-11-29"
+        },
+        {
+          "n": 2,
+          "title": "Board",
+          "status": "in_progress",
+          "tests": [
+            "test/board.test.js"
+          ],
+          "commit": null
+        },
+        {
+          "n": 3,
+          "title": "Five rule",
+          "status": "todo",
+          "tests": [
+            "test/rules.test.js"
+          ],
+          "commit": null
+        },
+        {
+          "n": 4,
+          "title": "Game",
+          "status": "todo",
+          "tests": [
+            "test/game.test.js"
+          ],
+          "commit": null
+        },
+        {
+          "n": 5,
+          "title": "Scoreboard",
+          "status": "todo",
+          "tests": [
+            "test/scoreboard.test.js"
+          ],
+          "commit": null
+        },
+        {
+          "n": 6,
+          "title": "View",
+          "status": "todo",
+          "tests": [
+            "test/view.test.js"
+          ],
+          "commit": null
+        },
+        {
+          "n": 7,
+          "title": "Page, input, sound",
+          "status": "todo",
+          "tests": [
+            "manual browser playthrough"
+          ],
+          "commit": null
+        }
+      ],
+      "notes": "No git remote: commits stay local, pushes skipped. Git needs safe.directory for D:/app/caro (filesystem does not record ownership)."
     }
   ]
 }
