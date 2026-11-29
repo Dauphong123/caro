@@ -54,6 +54,10 @@ _Avoid_: reset, new game
 **Session**:
 A sitting of consecutive Games between the two players, with its own tally of wins.
 
+**Style**:
+One of the page's switchable looks (Enamel, Notebook, Clean, Tea stools). Changes only appearance, never play; the choice is kept between visits.
+_Avoid_: theme, skin
+
 **Scoreboard**:
 The record of Sessions and their tallies, kept between visits.
 _Avoid_: leaderboard, history

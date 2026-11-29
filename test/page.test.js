@@ -39,6 +39,24 @@ test('page keeps the ids the scripts use', () => {
   for (const id of ids) assert.match(html, new RegExp(`id="${id}"`), `missing #${id}`);
 });
 
+test('page has a Style button that names the current Style', () => {
+  assert.match(html, /<button id="styleBtn"[^>]*>Style: Enamel<\/button>/);
+});
+
+test('ui switches Style with the Style button and the T key', () => {
+  const ui = fs.readFileSync(path.join(__dirname, '..', 'src', 'ui.js'), 'utf8');
+  assert.match(ui, /createTheme\(/);
+  assert.match(ui, /k === 't' \|\| k === 'T'/);
+  assert.match(ui, /onClick\('styleBtn'/);
+  assert.match(ui, /dataset\.theme/);
+});
+
+test('README documents the Style switch', () => {
+  const readme = fs.readFileSync(path.join(__dirname, '..', 'README.md'), 'utf8');
+  assert.match(readme, /`T`/);
+  for (const t of THEMES) assert.ok(readme.includes(t.label), `README misses ${t.label}`);
+});
+
 test('page loads theme.js before ui.js', () => {
   const a = html.indexOf('src/theme.js');
   const b = html.indexOf('src/ui.js');

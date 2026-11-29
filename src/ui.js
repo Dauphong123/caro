@@ -40,12 +40,16 @@
     const g = c.getContext('2d');
     g.fillStyle = base;
     g.fillRect(0, 0, 7, 1);
-    g.fillStyle = 'rgba(255,255,255,.22)';
+    g.fillStyle = 'rgba(255,255,255,.14)';
     g.fillRect(1, 0, 1, 1);
     g.fillStyle = 'rgba(0,0,0,.05)';
     g.fillRect(4, 0, 2, 1);
     return c;
   }
+  const theme = C.createTheme(storage);
+  const asked = new URLSearchParams(location.search).get('style');
+  if (asked) theme.set(asked);
+  document.documentElement.dataset.theme = theme.current.id;
   readTokens();
   const FOLLOW_MARGIN = 120;
   const DRAW_MS = 180;
@@ -341,6 +345,7 @@
     // keys that work whatever the Turn
     if (k === 'm' || k === 'M') return toggleMute();
     if (k === 'h' || k === 'H') return toggleHelp();
+    if (k === 't' || k === 'T') return applyTheme(theme.next());
 
     if (game.winner) {
       if (k === ' ' || k === 'Enter') {
@@ -465,6 +470,13 @@
     $('helpBtn').setAttribute('aria-pressed', String(!help.hidden));
   }
 
+  function applyTheme(t) {
+    document.documentElement.dataset.theme = t.id;
+    $('styleBtn').textContent = 'Style: ' + t.label;
+    readTokens();
+    redraw();
+  }
+
   function onClick(id, fn) {
     $(id).addEventListener('click', (e) => {
       fn();
@@ -500,6 +512,7 @@
   });
   onClick('muteBtn', toggleMute);
   onClick('helpBtn', toggleHelp);
+  onClick('styleBtn', () => applyTheme(theme.next()));
   onClick('nextBtn', nextGame);
 
   // ---------- start ----------
@@ -507,6 +520,7 @@
     $('muteBtn').textContent = 'Sound off';
     $('muteBtn').setAttribute('aria-pressed', 'true');
   }
+  $('styleBtn').textContent = 'Style: ' + theme.current.label;
   window.addEventListener('resize', resize);
   resize();
   renderStatus();

@@ -18,7 +18,11 @@ Local two-player caro (five-in-a-row) on an unlimited board. Double-click `index
 | Take back | Backspace | Right-click |
 | View | `+` / `-` zoom, `C` centre on last move (the view also follows the cursor) | Drag to move, wheel to zoom |
 
-Either player: `M` sound on/off, `H` show/hide controls, Enter or "Play next game" after a win.
+Either player: `M` sound on/off, `H` show/hide controls, `T` next style, Enter or "Play next game" after a win.
+
+## Styles
+
+Four looks, switched with the **Style** button or `T` and remembered in this browser: **Enamel** (default: the score as red and cobalt enamel house plates), **Notebook** (pencil on graph paper), **Clean** (plain white board, status pill) and **Tea stools** (red and blue plastic stool tops on an aluminium table). Add `?style=clean` (or another id: `enamel`, `notebook`, `clean`, `stools`) to the address to open in a given style.
 
 **Restart** clears the board without a result. **New session** starts a fresh tally. **Scoreboard** lists every session (saved in this browser) with all-time totals.
 
@@ -26,7 +30,7 @@ Terms: see [GLOSSARY.md](GLOSSARY.md).
 
 ## Code
 
-Plain scripts, no build: `src/board.js` (sparse grid), `src/rules.js` (Five rule), `src/game.js` (turns, take-back, tally), `src/scoreboard.js` (sessions in localStorage), `src/view.js` (pan/zoom), `src/sound.js` (Web Audio tones), `src/ui.js` (canvas + input). The logic files load in both the browser and Node.
+Plain scripts, no build: `src/board.js` (sparse grid), `src/rules.js` (Five rule), `src/game.js` (turns, take-back, tally), `src/scoreboard.js` (sessions in localStorage), `src/view.js` (pan/zoom), `src/sound.js` (Web Audio tones), `src/theme.js` (Styles, saved choice), `src/ui.js` (canvas + input). The logic files load in both the browser and Node.
 
 ## Tests
 
