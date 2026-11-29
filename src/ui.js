@@ -59,15 +59,58 @@
   const NAME = { cross: 'Cross', circle: 'Circle' };
   const sound = C.createSound(storage);
   const scoreboard = C.createScoreboard(storage);
-  const game = C.createGame({
-    onWin(side) {
-      scoreboard.recordWin(side);
-      sound.win();
-      setTimeout(showBanner, reduceMotion ? 0 : DRAW_MS + 150);
-      renderScoreboard();
-      renderStatus();
-    },
+  // The Server owns the game; this is a read-only copy rebuilt from each state it sends.
+  let game = C.createGame();
+  const DOWN = 'Disconnected, reconnecting…';
+  const net = C.createConnection({
+    url: C.socketUrl(location),
+    onState: receive,
+    onError: refused,
+    onStatus: (up) => (up ? hideHint() : hint(DOWN, true)),
   });
+
+  function receive(s) {
+    const before = game;
+    game = C.createGame({ from: s.game });
+    const ev = s.event;
+    if (!ev) {
+      // first state after (re)connecting: show it as it is, no sounds
+      $('banner').hidden = !game.winner;
+      if (game.winner) showBanner();
+      afterTurnChange();
+    } else if (ev.type === 'place') placed(ev.side, ev.x, ev.y);
+    else if (ev.type === 'takeBack') {
+      sound.takeBack();
+      afterTurnChange();
+    } else {
+      // restart, nextGame, resetScore
+      $('banner').hidden = true;
+      afterTurnChange();
+    }
+    if (ev && game.winner && !before.winner) won(game.winner);
+  }
+
+  function won(side) {
+    scoreboard.recordWin(side);
+    sound.win();
+    setTimeout(showBanner, reduceMotion ? 0 : DRAW_MS + 150);
+    renderScoreboard();
+    renderStatus();
+  }
+
+  function refused(reason) {
+    if (reason === 'occupied') return hint('That square is taken.');
+    if (reason === 'not-your-turn') return wrongTurn();
+    if (reason === 'cannot-take-back') return hint('That move cannot be taken back now.');
+    if (reason === 'game-over') return hint('The game is over. Start the next one.');
+    hint('The server refused that.');
+  }
+
+  // Sends a request; says so if the link to the Server is down.
+  function ask(sent) {
+    if (!sent) hint(DOWN);
+  }
+  const placeAt = (side, x, y) => (game.board.get(x, y) ? hint('That square is taken.') : ask(net.place(side, x, y)));
 
   const canvas = $('board');
   const ctx = canvas.getContext('2d');
@@ -272,13 +315,18 @@
   }
 
   let hintTimer = 0;
-  function hint(text) {
+  // `stay` keeps it up (until hideHint), for the lost link to the Server.
+  function hint(text, stay) {
     const el = $('hint');
     el.textContent = text;
     el.classList.add('show');
     clearTimeout(hintTimer);
-    hintTimer = setTimeout(() => el.classList.remove('show'), 1600);
+    if (!stay) hintTimer = setTimeout(() => el.classList.remove('show'), 1600);
     sound.nope();
+  }
+  function hideHint() {
+    clearTimeout(hintTimer);
+    $('hint').classList.remove('show');
   }
   const wrongTurn = () => hint("It's " + NAME[game.turn] + "'s turn. " + NAME[game.turn] + ' plays with the ' + controls.device(game.turn) + '.');
 
@@ -294,9 +342,7 @@
   }
 
   function nextGame() {
-    $('banner').hidden = true;
-    game.nextGame();
-    afterTurnChange();
+    ask(net.nextGame());
   }
 
   function renderScoreboard() {
@@ -410,8 +456,7 @@
       cursor.x += a.dx;
       cursor.y += a.dy;
     } else if (a.act === 'place') {
-      if (game.place(side, cursor.x, cursor.y)) return placed(side, cursor.x, cursor.y);
-      return hint('That square is taken.');
+      return placeAt(side, cursor.x, cursor.y);
     } else if (a.act === 'zoomIn') {
       view.zoomAt(1.2, view.width / 2, view.height / 2);
       view.follow(cursor.x, cursor.y, FOLLOW_MARGIN);
@@ -429,10 +474,8 @@
   function takeBack(side) {
     if (game.winner) return;
     const rival = side === 'cross' ? 'Circle' : 'Cross';
-    if (game.takeBack(side)) {
-      sound.takeBack();
-      afterTurnChange();
-    } else if (game.turn === side) hint('You can take back only your own last move, before ' + rival + ' replies.');
+    if (game.canTakeBack(side)) ask(net.takeBack(side));
+    else if (game.turn === side) hint('You can take back only your own last move, before ' + rival + ' replies.');
     else hint(rival + ' has already replied, so that move stays.');
   }
 
@@ -473,8 +516,7 @@
     if (game.turn !== side) return wrongTurn();
     if (wasDrag) return;
     const c = view.screenToCell(e.clientX, e.clientY);
-    if (game.place(side, c.x, c.y)) placed(side, c.x, c.y);
-    else hint('That square is taken.');
+    placeAt(side, c.x, c.y);
   });
   canvas.addEventListener('pointercancel', () => {
     press = null;
@@ -548,17 +590,13 @@
 
   onClick('restartBtn', () => {
     if (game.winner) return nextGame();
-    game.restart();
-    afterTurnChange();
+    ask(net.restart());
   });
   onClick('sessionBtn', () => {
+    if (!net.connected) return hint(DOWN);
     scoreboard.endSession();
-    game.resetScore();
-    game.firstMover = 'cross';
-    game.restart();
-    $('banner').hidden = true;
+    net.resetScore();
     renderScoreboard();
-    afterTurnChange();
   });
   onClick('scoreboardBtn', () => {
     const panel = $('scoreboard');
@@ -795,5 +833,5 @@
   });
   renderKeys();
   renderLabels();
-  window.caro = { game, view, scoreboard, cursors, controls };
+  window.caro = { get game() { return game; }, net, view, scoreboard, cursors, controls };
 })();

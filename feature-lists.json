@@ -355,14 +355,19 @@
         {
           "n": 4,
           "title": "Page as WebSocket client",
-          "status": "in_progress",
-          "tests": [],
-          "commit": null
+          "status": "done",
+          "tests": [
+            "test/net.test.js",
+            "test/page.test.js (net.js, ui sends to Server)",
+            "headless Chrome check (17 cases): keyboard and mouse place, second tab live, take back, taken square, win + banner + Scoreboard, reload resumes, disconnect hint, input ignored, reconnect, next game"
+          ],
+          "commit": null,
+          "date": "2026-11-29"
         },
         {
           "n": 5,
           "title": "Docs",
-          "status": "todo",
+          "status": "in_progress",
           "tests": [],
           "commit": null
         }

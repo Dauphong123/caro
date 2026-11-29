@@ -215,3 +215,21 @@ test('PRODUCT and README describe choosing devices and the Keys panel', () => {
   assert.match(readme, /## Changing keys and devices/);
   assert.match(readme, /Keyboard \+ Keyboard/);
 });
+
+// --- F005: the page talks to the Server ---
+
+test('page loads net.js before ui.js', () => {
+  const net = html.indexOf('<script src="src/net.js">');
+  assert.ok(net > 0, 'net.js not loaded');
+  assert.ok(net < html.indexOf('<script src="src/ui.js">'), 'net.js must load before ui.js');
+});
+
+test('ui sends moves to the Server instead of changing the game itself', () => {
+  const ui = fs.readFileSync(path.join(__dirname, '..', 'src', 'ui.js'), 'utf8');
+  assert.match(ui, /createConnection\(/);
+  assert.match(ui, /createGame\(\{ from: /, 'the page rebuilds its game from the state the Server sends');
+  for (const call of ['game.place(', 'game.takeBack(', 'game.restart(', 'game.nextGame(', 'game.resetScore(']) {
+    assert.ok(!ui.includes(call), `ui still calls ${call}`);
+  }
+  assert.match(ui, /Disconnected, reconnecting/);
+});
