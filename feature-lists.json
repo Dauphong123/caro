@@ -180,7 +180,7 @@
       "created": "2026-11-29",
       "completed": "2026-11-29",
       "branch": "feature/F003-takeback-wasd",
-      "commit": "fec1906",
+      "commit": "b44cd32",
       "files": [
         "src/keys.js",
         "src/view.js",
