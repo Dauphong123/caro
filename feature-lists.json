@@ -367,9 +367,12 @@
         {
           "n": 5,
           "title": "Docs",
-          "status": "in_progress",
-          "tests": [],
-          "commit": null
+          "status": "done",
+          "tests": [
+            "test/page.test.js (README, GLOSSARY, PRODUCT)"
+          ],
+          "commit": null,
+          "date": "2026-11-29"
         }
       ],
       "notes": "Agreed 2026-11-29: (0) pre-existing chained take-back/aim-while-waiting committed separately on F004 (09f2998); F005 branches from F004. (1) Node built-in http server, npm start, port 3000 (PORT env). (2) Server authoritative: runs shared src/board, rules, game; page sends intents and draws server state. (3) WebSocket via the ws package (first dependency). WebSocket is not by itself more secure; TLS (wss) comes from a host/proxy later; page uses wss when served over https. Page opens ws://<host>/ws; sends JSON {type:place,side,x,y}|takeBack|restart|nextGame|resetScore; server broadcasts full state to all pages after each change; refusals {type:error,reason} only to sender. Lost connection: hint Disconnected, reconnecting..., retry every 2 s, input ignored. (4) Storage: data/games/<id>.json per game (moves, firstMover, score, winner), written after every action; gitignored; game rebuilt by replaying moves. (5) Server owns the game (moves, Turn, winner, take-back, tally); Scoreboard history, Controls, Style, sound, view stay in browser localStorage. (6) No file:// mode; served by the server. (7) Server keeps one current game id in data/current.json; any page joins it; no id in URL; Restart/Next game/Reset score act on it. (8) Piece drawn only after server confirms. (9) Done = store unit tests, WebSocket tests against a real local server, existing tests green, headless Chrome: win, take back, reload resumes, second tab sees moves live."

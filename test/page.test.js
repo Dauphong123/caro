@@ -233,3 +233,25 @@ test('ui sends moves to the Server instead of changing the game itself', () => {
   }
   assert.match(ui, /Disconnected, reconnecting/);
 });
+
+test('README says how to start the Server and play', () => {
+  const readme = fs.readFileSync(path.join(__dirname, '..', 'README.md'), 'utf8');
+  assert.match(readme, /npm install/);
+  assert.match(readme, /npm start/);
+  assert.match(readme, /localhost:3000/);
+  assert.doesNotMatch(readme, /Double-click `index\.html`/);
+  assert.match(readme, /server\/server\.js/);
+  assert.match(readme, /src\/net\.js/);
+});
+
+test('GLOSSARY defines Server and Current game', () => {
+  const g = fs.readFileSync(path.join(__dirname, '..', 'GLOSSARY.md'), 'utf8');
+  assert.match(g, /\*\*Server\*\*:/);
+  assert.match(g, /\*\*Current game\*\*:/);
+});
+
+test('PRODUCT no longer promises a double-click single file', () => {
+  const p = fs.readFileSync(path.join(__dirname, '..', 'PRODUCT.md'), 'utf8');
+  assert.doesNotMatch(p, /double-clicking `index\.html`/);
+  assert.match(p, /npm start/);
+});

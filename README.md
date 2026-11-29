@@ -1,6 +1,13 @@
 # Caro
 
-Local two-player caro (five-in-a-row) on an unlimited board. Double-click `index.html` to play; no install, no internet needed.
+Two-player caro (five-in-a-row) on an unlimited board. A small Node server keeps the game and its moves; the page in the browser draws it. This split prepares the game for online play.
+
+```
+npm install   # once: fetches the one dependency, ws
+npm start     # then open http://localhost:3000
+```
+
+`PORT=8080 npm start` picks another port. Every page that opens the address joins the same **Current game** and sees each move as it happens, so a second tab or a second computer on your network can watch or play. Moves are saved in `data/` (not committed); stopping and restarting the server picks the game up where it was. If the server goes away the page says *Disconnected, reconnecting…* and comes back by itself.
 
 The game opens on a short opening page: who plays with what, the rule, and a Style picker. Press Enter (or a keyboard side's Place key) or **Start playing** to begin.
 
@@ -46,11 +53,18 @@ Terms: see [GLOSSARY.md](GLOSSARY.md).
 
 ## Code
 
-Plain scripts, no build: `src/board.js` (sparse grid), `src/rules.js` (Five rule), `src/game.js` (turns, take-back, tally), `src/scoreboard.js` (sessions in localStorage), `src/view.js` (pan/zoom/slide), `src/controls.js` (devices, key and mouse bindings, saved), `src/sound.js` (Web Audio tones), `src/theme.js` (Styles, saved choice), `src/ui.js` (canvas + input). The logic files load in both the browser and Node.
+Two parts:
+
+- **Server** (`server/`, Node): `server/server.js` serves `index.html` and `src/*.js`, and runs a WebSocket at `/ws`. It owns the Current game and applies every request with the same rules code the page uses; a refusal goes back only to the page that asked, every change goes to every page. `server/store.js` saves each game as `data/games/<id>.json` (its moves, first mover, score and winner) and the Current game's id in `data/current.json`; a game is rebuilt by replaying its moves.
+- **Page** (`index.html`, `src/`): `src/net.js` is the WebSocket link (sends `place`, `takeBack`, `restart`, `nextGame`, `resetScore`; reconnects every 2 s; `wss://` when the page is on `https://`). `src/ui.js` never changes the game itself: it sends a request and redraws from the state the Server sends back.
+
+The link is plain `ws://` on your own machine. To put the game online, run it behind a host or proxy that serves HTTPS; the page then uses encrypted `wss://` by itself. The Server only accepts WebSocket connections from pages it served itself.
+
+Page scripts, no build: `src/board.js` (sparse grid), `src/rules.js` (Five rule), `src/game.js` (turns, take-back, tally), `src/scoreboard.js` (sessions in localStorage), `src/view.js` (pan/zoom/slide), `src/controls.js` (devices, key and mouse bindings, saved), `src/sound.js` (Web Audio tones), `src/theme.js` (Styles, saved choice), `src/net.js` (link to the Server), `src/ui.js` (canvas + input). The logic files load in both the browser and Node; the Server uses `board.js`, `rules.js` and `game.js` as they are.
 
 ## Tests
 
 ```
-npm test                       # full suite (node:test, no dependencies)
+npm test                       # full suite (node:test; the server tests start a real server on a free port)
 node --test test/board.test.js # one file
 ```
