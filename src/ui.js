@@ -1,0 +1,439 @@
+// Page wiring: drawing, keyboard (Cross) and mouse (Circle) input, banner, Scoreboard panel.
+(function () {
+  const C = window.Caro;
+  const $ = (id) => document.getElementById(id);
+
+  const storage = (() => {
+    try {
+      localStorage.setItem('caro.probe', '1');
+      localStorage.removeItem('caro.probe');
+      return localStorage;
+    } catch (e) {
+      return null;
+    }
+  })();
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const css = getComputedStyle(document.documentElement);
+  const INK = { cross: css.getPropertyValue('--red').trim(), circle: css.getPropertyValue('--blue').trim() };
+  const RULE = css.getPropertyValue('--rule').trim();
+  const PAPER = css.getPropertyValue('--paper').trim();
+  const FOLLOW_MARGIN = 120;
+  const DRAW_MS = 180;
+
+  const sound = C.createSound(storage);
+  const scoreboard = C.createScoreboard(storage);
+  const game = C.createGame({
+    onWin(side) {
+      scoreboard.recordWin(side);
+      sound.win();
+      setTimeout(showBanner, reduceMotion ? 0 : DRAW_MS + 150);
+      renderScoreboard();
+      renderStatus();
+    },
+  });
+
+  const canvas = $('board');
+  const ctx = canvas.getContext('2d');
+  const view = C.createView({ width: innerWidth, height: innerHeight, cell: 40 });
+  const cursor = { x: 0, y: 0 };
+  let ink = null; // the piece currently being drawn: {x, y, start}
+
+  // ---------- drawing ----------
+
+  // Deterministic wobble per cell so each piece looks hand-drawn but never jitters.
+  function rand(x, y, i) {
+    let h = (x * 374761393 + y * 668265263 + i * 2147483647) | 0;
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967295 - 0.5;
+  }
+
+  function stroke(ax, ay, bx, by, cx, cy, t) {
+    if (t <= 0) return;
+    // partial quadratic curve up to t
+    const qx = (u) => (1 - u) * (1 - u) * ax + 2 * (1 - u) * u * cx + u * u * bx;
+    const qy = (u) => (1 - u) * (1 - u) * ay + 2 * (1 - u) * u * cy + u * u * by;
+    ctx.beginPath();
+    ctx.moveTo(ax, ay);
+    const steps = 14;
+    for (let i = 1; i <= steps; i++) ctx.lineTo(qx((i / steps) * t), qy((i / steps) * t));
+    ctx.stroke();
+  }
+
+  function drawPiece(x, y, side, t) {
+    const s = view.cell;
+    const p = view.cellToScreen(x, y);
+    const mx = p.x + s / 2;
+    const my = p.y + s / 2;
+    const r = s * 0.32;
+    const j = (i) => rand(x, y, i) * s * 0.07;
+    ctx.strokeStyle = INK[side];
+    ctx.lineWidth = Math.max(2, s * 0.085);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    if (side === 'cross') {
+      stroke(mx - r + j(1), my - r + j(2), mx + r + j(3), my + r + j(4), mx + j(5), my + j(6), Math.min(1, t * 2));
+      stroke(mx + r + j(7), my - r + j(8), mx - r + j(9), my + r + j(10), mx + j(11), my + j(12), Math.max(0, t * 2 - 1));
+    } else {
+      const start = rand(x, y, 13) * Math.PI * 2;
+      const span = (Math.PI * 2 + 0.35) * t;
+      const steps = 48;
+      ctx.beginPath();
+      for (let i = 0; i <= steps; i++) {
+        const a = start + (span * i) / steps;
+        const rr = r * (1 + 0.06 * Math.sin(a * 2 + rand(x, y, 14) * 6) + (0.04 * i) / steps);
+        const px = mx + Math.cos(a) * rr * 1.04;
+        const py = my + Math.sin(a) * rr * 0.96;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+  }
+
+  function draw(now) {
+    const w = view.width;
+    const h = view.height;
+    ctx.fillStyle = PAPER;
+    ctx.fillRect(0, 0, w, h);
+
+    // grid
+    const r = view.visibleCells();
+    ctx.strokeStyle = RULE;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = r.x0; x <= r.x1 + 1; x++) {
+      const sx = Math.round(view.cellToScreen(x, 0).x) + 0.5;
+      ctx.moveTo(sx, 0);
+      ctx.lineTo(sx, h);
+    }
+    for (let y = r.y0; y <= r.y1 + 1; y++) {
+      const sy = Math.round(view.cellToScreen(0, y).y) + 0.5;
+      ctx.moveTo(0, sy);
+      ctx.lineTo(w, sy);
+    }
+    ctx.stroke();
+
+    // pieces
+    let animating = false;
+    for (const pc of game.board.pieces()) {
+      if (pc.x < r.x0 - 1 || pc.x > r.x1 + 1 || pc.y < r.y0 - 1 || pc.y > r.y1 + 1) continue;
+      let t = 1;
+      if (ink && ink.x === pc.x && ink.y === pc.y) {
+        t = Math.min(1, (now - ink.start) / DRAW_MS);
+        if (t < 1) animating = true;
+        else ink = null;
+      }
+      drawPiece(pc.x, pc.y, pc.side, t);
+    }
+
+    // keyboard cursor (always shown so Cross can aim; faint when it is not Cross's Turn)
+    const cp = view.cellToScreen(cursor.x, cursor.y);
+    const active = game.turn === 'cross' && !game.winner;
+    ctx.save();
+    ctx.globalAlpha = active ? 1 : 0.35;
+    ctx.strokeStyle = INK.cross;
+    ctx.lineWidth = 2;
+    ctx.setLineDash(active ? [] : [5, 4]);
+    roundRect(cp.x + 3, cp.y + 3, view.cell - 5, view.cell - 5, Math.min(6, view.cell * 0.15));
+    ctx.stroke();
+    ctx.restore();
+
+    if (animating) requestAnimationFrame(draw);
+  }
+
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  let queued = false;
+  function redraw() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame((t) => {
+      queued = false;
+      draw(t);
+    });
+  }
+
+  function resize() {
+    const dpr = window.devicePixelRatio || 1;
+    view.resize(innerWidth, innerHeight);
+    canvas.width = Math.round(innerWidth * dpr);
+    canvas.height = Math.round(innerHeight * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    redraw();
+  }
+
+  // ---------- status, hint, banner, scoreboard ----------
+
+  function renderStatus() {
+    $('crossScore').textContent = game.score.cross;
+    $('circleScore').textContent = game.score.circle;
+    $('crossSide').classList.toggle('on', !game.winner && game.turn === 'cross');
+    $('circleSide').classList.toggle('on', !game.winner && game.turn === 'circle');
+  }
+
+  let hintTimer = 0;
+  function hint(text) {
+    const el = $('hint');
+    el.textContent = text;
+    el.classList.add('show');
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(() => el.classList.remove('show'), 1600);
+    sound.nope();
+  }
+  const wrongTurn = () =>
+    hint(game.turn === 'cross' ? "It's Cross's turn. Cross plays with the keyboard." : "It's Circle's turn. Circle plays with the mouse.");
+
+  function showBanner() {
+    if (!game.winner) return;
+    const name = game.winner === 'cross' ? 'Cross' : 'Circle';
+    const loser = game.winner === 'cross' ? 'Circle' : 'Cross';
+    const title = $('bannerTitle');
+    title.textContent = name + ' wins';
+    title.className = game.winner;
+    $('bannerNote').textContent = loser + ' moves first next game.';
+    $('banner').hidden = false;
+  }
+
+  function nextGame() {
+    $('banner').hidden = true;
+    game.nextGame();
+    afterTurnChange();
+  }
+
+  function renderScoreboard() {
+    const t = scoreboard.totals();
+    $('totCross').textContent = 'Cross ' + t.cross;
+    $('totCircle').textContent = t.circle + ' Circle';
+    $('totSessions').textContent = t.sessions === 1 ? '1 session' : t.sessions + ' sessions';
+    const list = $('sessionList');
+    list.textContent = '';
+    for (const s of scoreboard.sessions) {
+      const li = document.createElement('li');
+      if (s === scoreboard.current) li.className = 'now';
+      const time = document.createElement('time');
+      const d = new Date(s.started);
+      time.dateTime = s.started;
+      time.textContent = isNaN(d) ? 'Unknown date' : d.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+      const score = document.createElement('span');
+      score.innerHTML = '<span class="cross"></span> – <span class="circle"></span>';
+      score.children[0].textContent = s.cross || 0;
+      score.children[1].textContent = s.circle || 0;
+      li.append(time, score);
+      list.append(li);
+    }
+    $('emptyNote').hidden = scoreboard.sessions.length > 0;
+    $('clearBtn').hidden = scoreboard.sessions.length === 0;
+  }
+
+  function afterTurnChange() {
+    if (game.turn === 'cross') view.follow(cursor.x, cursor.y, FOLLOW_MARGIN);
+    renderStatus();
+    redraw();
+  }
+
+  function placed(side, x, y) {
+    ink = reduceMotion ? null : { x, y, start: performance.now() };
+    sound.place(side);
+    afterTurnChange();
+    if (ink) requestAnimationFrame(draw);
+  }
+
+  // ---------- keyboard: Cross ----------
+
+  const MOVES = {
+    ArrowLeft: [-1, 0], a: [-1, 0], A: [-1, 0],
+    ArrowRight: [1, 0], d: [1, 0], D: [1, 0],
+    ArrowUp: [0, -1], w: [0, -1], W: [0, -1],
+    ArrowDown: [0, 1], s: [0, 1], S: [0, 1],
+  };
+
+  window.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key;
+
+    // keys that work whatever the Turn
+    if (k === 'm' || k === 'M') return toggleMute();
+    if (k === 'h' || k === 'H') return toggleHelp();
+
+    if (game.winner) {
+      if (k === ' ' || k === 'Enter') {
+        e.preventDefault();
+        nextGame();
+      }
+      return;
+    }
+
+    if (k === 'Backspace') {
+      e.preventDefault();
+      if (game.takeBack('cross')) {
+        sound.takeBack();
+        afterTurnChange();
+      } else if (game.turn === 'cross') hint('You can take back only your own last move, before Circle replies.');
+      else hint('Circle has already replied, so that move stays.');
+      return;
+    }
+
+    const isGameKey = k in MOVES || k === ' ' || k === 'Enter' || k === '+' || k === '=' || k === '-' || k === '_' || k === 'c' || k === 'C';
+    if (!isGameKey) return;
+    e.preventDefault();
+    if (game.turn !== 'cross') return wrongTurn();
+
+    if (k in MOVES) {
+      cursor.x += MOVES[k][0];
+      cursor.y += MOVES[k][1];
+      view.follow(cursor.x, cursor.y, FOLLOW_MARGIN);
+      redraw();
+    } else if (k === ' ' || k === 'Enter') {
+      if (game.place('cross', cursor.x, cursor.y)) placed('cross', cursor.x, cursor.y);
+      else hint('That square is taken.');
+    } else if (k === '+' || k === '=') {
+      view.zoomAt(1.2, view.width / 2, view.height / 2);
+      view.follow(cursor.x, cursor.y, FOLLOW_MARGIN);
+      redraw();
+    } else if (k === '-' || k === '_') {
+      view.zoomAt(1 / 1.2, view.width / 2, view.height / 2);
+      redraw();
+    } else {
+      const target = game.lastMove || cursor;
+      view.centreOn(target.x, target.y);
+      view.follow(cursor.x, cursor.y, FOLLOW_MARGIN);
+      redraw();
+    }
+  });
+
+  // ---------- mouse: Circle ----------
+
+  let press = null; // {x, y, dragging}
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    press = { x: e.clientX, y: e.clientY, lastX: e.clientX, lastY: e.clientY, dragging: false };
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!press) return;
+    if (!press.dragging && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 5) press.dragging = true;
+    if (press.dragging && game.turn === 'circle' && !game.winner) {
+      view.panBy(e.clientX - press.lastX, e.clientY - press.lastY);
+      canvas.classList.add('grabbing');
+      redraw();
+    }
+    press.lastX = e.clientX;
+    press.lastY = e.clientY;
+  });
+  canvas.addEventListener('pointerup', (e) => {
+    if (!press) return;
+    const wasDrag = press.dragging;
+    press = null;
+    canvas.classList.remove('grabbing');
+    if (game.winner) return;
+    if (game.turn !== 'circle') return wrongTurn();
+    if (wasDrag) return;
+    const c = view.screenToCell(e.clientX, e.clientY);
+    if (game.place('circle', c.x, c.y)) placed('circle', c.x, c.y);
+    else hint('That square is taken.');
+  });
+  canvas.addEventListener('pointercancel', () => {
+    press = null;
+    canvas.classList.remove('grabbing');
+  });
+
+  canvas.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    if (game.winner) return;
+    if (game.takeBack('circle')) {
+      sound.takeBack();
+      afterTurnChange();
+    } else if (game.turn === 'circle') hint('You can take back only your own last move, before Cross replies.');
+    else hint('Cross has already replied, so that move stays.');
+  });
+
+  let wheelHinted = 0;
+  canvas.addEventListener(
+    'wheel',
+    (e) => {
+      e.preventDefault();
+      if (game.turn !== 'circle' || game.winner) {
+        if (!game.winner && performance.now() - wheelHinted > 2000) {
+          wheelHinted = performance.now();
+          wrongTurn();
+        }
+        return;
+      }
+      view.zoomAt(Math.exp(-e.deltaY * 0.0015), e.clientX, e.clientY);
+      redraw();
+    },
+    { passive: false }
+  );
+
+  // ---------- buttons ----------
+
+  function toggleMute() {
+    const muted = sound.toggleMute();
+    $('muteBtn').textContent = muted ? 'Sound off' : 'Sound on';
+    $('muteBtn').setAttribute('aria-pressed', String(muted));
+  }
+  function toggleHelp() {
+    const help = $('help');
+    help.hidden = !help.hidden;
+    $('helpBtn').setAttribute('aria-pressed', String(!help.hidden));
+  }
+
+  function onClick(id, fn) {
+    $(id).addEventListener('click', (e) => {
+      fn();
+      // drop focus so Space/Enter go to the game, not back into the button
+      e.currentTarget.blur();
+    });
+  }
+
+  onClick('restartBtn', () => {
+    if (game.winner) return nextGame();
+    game.restart();
+    afterTurnChange();
+  });
+  onClick('sessionBtn', () => {
+    scoreboard.endSession();
+    game.resetScore();
+    game.firstMover = 'cross';
+    game.restart();
+    $('banner').hidden = true;
+    renderScoreboard();
+    afterTurnChange();
+  });
+  onClick('scoreboardBtn', () => {
+    const panel = $('scoreboard');
+    panel.hidden = !panel.hidden;
+    $('scoreboardBtn').setAttribute('aria-pressed', String(!panel.hidden));
+    renderScoreboard();
+  });
+  onClick('clearBtn', () => {
+    if (!confirm('Clear every saved session from the scoreboard? This cannot be undone.')) return;
+    scoreboard.clear();
+    renderScoreboard();
+  });
+  onClick('muteBtn', toggleMute);
+  onClick('helpBtn', toggleHelp);
+  onClick('nextBtn', nextGame);
+
+  // ---------- start ----------
+  if (sound.muted) {
+    $('muteBtn').textContent = 'Sound off';
+    $('muteBtn').setAttribute('aria-pressed', 'true');
+  }
+  window.addEventListener('resize', resize);
+  resize();
+  renderStatus();
+  renderScoreboard();
+
+  // exposed for debugging in the console
+  window.caro = { game, view, scoreboard, cursor };
+})();

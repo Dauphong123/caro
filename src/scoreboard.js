@@ -39,6 +39,10 @@
         save();
         return current;
       },
+      // Close this visit's Session; the next win opens a fresh one.
+      endSession() {
+        current = null;
+      },
       recordWin(side) {
         if (!current) sb.startSession();
         current[side] = (current[side] || 0) + 1;

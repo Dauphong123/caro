@@ -92,3 +92,14 @@ test('scoreboard: works without storage', () => {
   sb.recordWin('cross');
   assert.strictEqual(sb.current.cross, 1);
 });
+
+test('scoreboard: ending a session leaves no empty entry; next win starts a new one', () => {
+  const sb = createScoreboard(fakeStorage(), fixedNow);
+  sb.recordWin('cross');
+  sb.endSession();
+  assert.strictEqual(sb.current, null);
+  assert.strictEqual(sb.sessions.length, 1);
+  sb.recordWin('circle');
+  assert.strictEqual(sb.sessions.length, 2);
+  assert.deepStrictEqual([sb.sessions[0].circle, sb.sessions[1].cross], [1, 1]);
+});

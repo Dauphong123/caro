@@ -69,17 +69,19 @@
           "tests": [
             "test/view.test.js"
           ],
-          "commit": null,
+          "commit": "4afd9f6",
           "date": "2026-11-29"
         },
         {
           "n": 7,
           "title": "Page, input, sound",
-          "status": "in_progress",
+          "status": "done",
           "tests": [
-            "manual browser playthrough"
+            "manual browser playthrough",
+            "test/scoreboard.test.js (endSession)"
           ],
-          "commit": null
+          "commit": null,
+          "date": "2026-11-29"
         }
       ],
       "notes": "No git remote: commits stay local, pushes skipped. Git needs safe.directory for D:/app/caro (filesystem does not record ownership)."
